@@ -13,3 +13,5 @@ __pycache__/
 /release/
 # What packaging/package.sh builds.
 /dist/
+
+*.mp4

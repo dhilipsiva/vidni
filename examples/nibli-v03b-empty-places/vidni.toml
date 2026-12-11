@@ -1,0 +1,1782 @@
+schema = 1
+[meta]
+title = "The Place You Leave Empty"
+subtitle = "Reasoning from First Principles"
+language = "en"
+strict = true
+default_scene = "van"
+
+[voice]
+draft = "piper:en_US-joe-medium"
+length_scale = 1.04
+respell = [{ text = "Nibli KR", say = "Nibbly K R" }, { text = "Nibli", say = "Nibbly" }, { text = "Parcel A", say = "Parcel, A" }, { text = "Parcel B", say = "Parcel, B" }, { text = "Parcel C", say = "Parcel, C" }]
+heard_as = [{ heard = "nibbly", means = "nibli" }, { heard = "nibley", means = "nibli" }]
+
+[emphasis]
+min_duration = 3.0
+
+[timing]
+lead_in = 0.6
+line_gap = 0.32
+section_gap = 0.65
+tail = 1.2
+
+[style]
+theme = "../themes/quine"
+
+[lint]
+banned = ['\bask(?:s|ed|ing)?\b', '\bquestions?\b', '\bpause and\b', '\bpredict\b', 'UNDETERMINED']
+
+[[cuts]]
+id = "long"
+aspect = "16:9"
+captions = "both"
+platforms = ["youtube"]
+
+[[cuts]]
+id = "short"
+aspect = "9:16"
+captions = "burned"
+platforms = ["youtube-shorts"]
+
+[music]
+track = "none"
+
+[publish]
+description = "Neuro-Symbolic Lesson 5 stays with the parcel shop. An argument place left empty means not stated, a variable says some value, and a variable in a rule also matches an empty place. The shop and its records are fictional."
+tags = ["neuro-symbolic reasoning", "Nibli KR", "symbolic reasoning", "knowledge representation"]
+
+[publish.titles]
+youtube = "The Place You Leave Empty | Neuro-Symbolic Lesson 5"
+youtube-shorts = "Blank Is Not Any | Neuro-Symbolic Lesson 5"
+
+[sections.van]
+label = ""
+chapter = "The van and its log"
+
+[sections.places]
+label = ""
+chapter = "Five places in one note"
+
+[sections.left-out]
+label = ""
+chapter = "Leave the destination out of a claim"
+
+[sections.some]
+label = ""
+chapter = "Say some destination with a variable"
+
+[sections.unstated]
+label = ""
+chapter = "A note with no destination"
+
+[sections.rule]
+label = ""
+chapter = "A rule that leaves a place out"
+
+[sections.repair]
+label = ""
+chapter = "Repair the rule with a variable"
+
+[sections.empty-note]
+label = ""
+chapter = "A note with no arguments"
+
+[sections.variation]
+label = ""
+chapter = "The same idea in another note"
+
+[sections.closing]
+label = ""
+chapter = "What an empty place means"
+
+[sections.short-story]
+label = ""
+chapter = ""
+
+[[lines]]
+id = "v03b-van-01"
+section = "van"
+show = "Both parcels from our small shop met the dispatch checklist, and today they leave on the shop's van."
+scene = "van"
+source = "notes.md#v03b-van"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "both", phrase = "Both parcels" }]
+
+[[lines]]
+id = "v03b-van-02"
+section = "van"
+show = "The driver keeps a log. Each note says which parcel the van carries, and where to, when that is known."
+scene = "van"
+source = "notes.md#v03b-van"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "log", phrase = "Each note" }]
+
+[[lines]]
+id = "v03b-van-03"
+section = "van"
+show = "Parcel A's note says the van carries it to Riverside."
+scene = "van"
+source = "notes.md#v03b-van"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "a-dest", phrase = "to Riverside" }]
+
+[[lines]]
+id = "v03b-van-04"
+section = "van"
+show = "Nobody had written Parcel B's destination yet, so its note says only that the van carries it."
+scene = "van"
+source = "notes.md#v03b-van"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "b-dest", phrase = "Nobody had written" }]
+
+[[lines]]
+id = "v03b-van-05"
+section = "van"
+show = "Welcome to Neuro-Symbolic Lesson 5. We're learning to make reasoning explicit, one step at a time."
+scene = "purpose"
+source = "notes.md#v03b-van"
+only = ["long"]
+
+[[lines]]
+id = "v03b-van-06"
+section = "van"
+show = "Today we look at one small idea: what a place means when we leave it empty."
+scene = "purpose"
+source = "notes.md#v03b-van"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "not-stated", phrase = "leave it empty" }]
+
+[[lines]]
+id = "v03b-van-07"
+section = "van"
+show = "An empty place means not stated. Once that is clear, our claims and rules say exactly what we mean."
+scene = "purpose"
+source = "notes.md#v03b-van"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "goal", phrase = "An empty place means not stated" }]
+
+[[lines]]
+id = "v03b-places-01"
+section = "places"
+show = "In Lesson 3, we saw that every predicate has a fixed number of places."
+scene = "places"
+source = "notes.md#v03b-places"
+only = ["long"]
+
+[[lines]]
+id = "v03b-places-02"
+section = "places"
+show = "The predicate carries has five: the carrier, the cargo, the destination, the origin, and the route."
+scene = "places"
+source = "notes.md#v03b-places"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "h-carrier", phrase = "the carrier" }, { id = "focus-2", target = "h-cargo", phrase = "the cargo" }, { id = "focus-3", target = "h-destination", phrase = "the destination" }, { id = "focus-4", target = "h-origin", phrase = "the origin" }, { id = "focus-5", target = "h-route", phrase = "the route" }]
+
+[[lines]]
+id = "v03b-places-03"
+section = "places"
+show = "Parcel A's note fills three of them: the van, the parcel, and Riverside."
+scene = "places"
+source = "notes.md#v03b-places"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "v-carrier", phrase = "the van" }, { id = "focus-2", target = "v-cargo", phrase = "the parcel" }, { id = "focus-3", target = "v-destination", phrase = "and Riverside" }]
+
+[[lines]]
+id = "v03b-places-04"
+section = "places"
+show = "In Nibli KR, that note reads: carries, Van, Parcel A, Riverside."
+scene = "places"
+source = "notes.md#v03b-places"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "code", phrase = "that note reads" }]
+
+[[lines]]
+id = "v03b-places-05"
+section = "places"
+show = "The origin and the route are not written. The note simply doesn't state them."
+scene = "places"
+source = "notes.md#v03b-places"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "v-origin", phrase = "The origin" }, { id = "focus-2", target = "v-route", phrase = "and the route" }]
+
+[[lines]]
+id = "v03b-places-06"
+section = "places"
+show = "Each place we leave out is recorded as not stated. That phrase, not stated, is the key to this lesson."
+scene = "places"
+source = "notes.md#v03b-places"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "footer", phrase = "recorded as not stated" }]
+
+[[lines]]
+id = "v03b-left-out-01"
+section = "left-out"
+show = "Here is the playground. Parcel A's note is in the knowledge base, and its reading keeps the destination: Van carries Parcel A to Riverside."
+scene = "pg-01-a-review"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "review-a", phrase = "Van carries Parcel A to Riverside" }]
+camera = "review"
+camera_vertical = "review"
+
+[[lines]]
+id = "v03b-left-out-02"
+section = "left-out"
+show = "We select Use reviewed encoding, so the note is ready for evaluation."
+scene = "pg-01-a-review"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "review-action", phrase = "Use reviewed encoding" }]
+camera = "review"
+camera_vertical = "review"
+
+[[lines]]
+id = "v03b-left-out-03"
+section = "left-out"
+show = "Suppose someone only wants to know whether the van carries Parcel A. The destination doesn't matter to them, so they leave it off."
+scene = "pg-02-a-ready"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+camera = "inputs"
+camera_vertical = "inputs"
+
+[[lines]]
+id = "v03b-left-out-04"
+section = "left-out"
+show = "In the separate claim field, they write carries, Van, Parcel A, and nothing more."
+scene = "pg-02-a-ready"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "claim-a-short", phrase = "they write" }]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-left-out-05"
+section = "left-out"
+show = "The result is FALSE."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "false", phrase = "FALSE" }]
+camera = "result"
+camera_vertical = "result"
+
+[[lines]]
+id = "v03b-left-out-06"
+section = "left-out"
+show = "That can feel wrong at first. Parcel A's note does say that the van carries it."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+camera = "result"
+camera_vertical = "result"
+
+[[lines]]
+id = "v03b-left-out-07"
+section = "left-out"
+show = "But in a claim, an empty destination means what it means anywhere else: not stated."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-left-out-08"
+section = "left-out"
+show = "The explanation points at the gap. Nothing establishes a destination of underscore, the playground's mark for not stated."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "why-gap", phrase = "a destination of underscore" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-left-out-09"
+section = "left-out"
+show = "Parcel A's note states Riverside. So the claim says the van carries Parcel A, destination not stated, and no note says that."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "kb-riverside", phrase = "states Riverside" }]
+camera = "inputs"
+camera_vertical = "inputs"
+
+[[lines]]
+id = "v03b-left-out-10"
+section = "left-out"
+show = "An empty place matches only another empty place. It is not a wildcard that accepts any value."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-left-out-11"
+section = "left-out"
+show = "FALSE here means not derivable from our records. It doesn't mean the van left Parcel A behind."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-left-out"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "false", phrase = "not derivable" }]
+camera = "result"
+camera_vertical = "result"
+
+[[lines]]
+id = "v03b-some-01"
+section = "some"
+show = "If we mean to some destination, we have to write that."
+scene = "meaning"
+source = "notes.md#v03b-some"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "some", phrase = "to some destination" }]
+
+[[lines]]
+id = "v03b-some-02"
+section = "some"
+show = "Here we write dollar place: a variable, as in Lesson 4, a dollar sign with a name we choose."
+scene = "meaning"
+source = "notes.md#v03b-some"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "some-var", phrase = "dollar place" }]
+
+[[lines]]
+id = "v03b-some-03"
+section = "some"
+show = "In the claim, dollar place takes the destination position."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-some"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "claim-var", phrase = "dollar place" }]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-some-04"
+section = "some"
+show = "Now the claim says the van carries Parcel A to some destination."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-some"
+only = ["long"]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-some-05"
+section = "some"
+show = "The result is TRUE."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-some"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-true", phrase = "TRUE" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-some-06"
+section = "some"
+show = "The explanation shows the destination that the note states: to Riverside. The origin and the route print as underscores, because they are not stated."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-some"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-dest", phrase = "to Riverside" }, { id = "focus-2", target = "proof-gaps", phrase = "print as underscores" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-some-07"
+section = "some"
+show = "The variable found a value because Parcel A's note wrote one down."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-some"
+only = ["long"]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-01"
+section = "unstated"
+show = "Parcel B was packed before anyone knew where it was going, so nobody wrote its destination down."
+scene = "van"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "b-dest", phrase = "before anyone knew" }]
+
+[[lines]]
+id = "v03b-unstated-02"
+section = "unstated"
+show = "So its note says only that the van carries Parcel B."
+scene = "pg-05-b-review"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "review-b", phrase = "the van carries Parcel B" }]
+camera = "review"
+camera_vertical = "review"
+
+[[lines]]
+id = "v03b-unstated-03"
+section = "unstated"
+show = "We add that note and review it again before evaluating anything. Its reading has no destination at all."
+scene = "pg-05-b-review"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "review-action", phrase = "review it again" }]
+camera = "review"
+camera_vertical = "review"
+
+[[lines]]
+id = "v03b-unstated-04"
+section = "unstated"
+show = "The claim with the destination left out is TRUE for Parcel B."
+scene = "pg-06-b-short-true"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-true", phrase = "TRUE" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-05"
+section = "unstated"
+show = "The explanation shows it as to underscore: both the note and the claim leave the destination empty, so they match."
+scene = "pg-06-b-short-true"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-to-gap", phrase = "to underscore" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-06"
+section = "unstated"
+show = "We could also write that underscore ourselves, as the last argument."
+scene = "underscore"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "underscore-mark", phrase = "that underscore" }]
+
+[[lines]]
+id = "v03b-unstated-07"
+section = "unstated"
+show = "Writing it says exactly what leaving the place out says: the destination is not stated. Both forms make the same claim."
+scene = "underscore"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "footer", phrase = "the destination is not stated" }]
+
+[[lines]]
+id = "v03b-unstated-08"
+section = "unstated"
+show = "Now the claim with dollar place: the van carries Parcel B to some destination."
+scene = "pg-07-b-variable-false"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "claim-var", phrase = "dollar place" }]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-unstated-09"
+section = "unstated"
+show = "This time, the result is FALSE."
+scene = "pg-07-b-variable-false"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-false", phrase = "FALSE" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-10"
+section = "unstated"
+show = "The variable needs a destination that a note actually states."
+scene = "pg-07-b-variable-false"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-11"
+section = "unstated"
+show = "The engine tries the destinations it knows. Riverside is the only one on record, and no note sends Parcel B there."
+scene = "pg-07-b-variable-false"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "why-riverside", phrase = "Riverside is the only one" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-12"
+section = "unstated"
+show = "A variable in a claim cannot recover a value that nobody wrote down."
+scene = "pg-07-b-variable-false"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-unstated-13"
+section = "unstated"
+show = "So the same two claims give opposite results for our two parcels."
+scene = "compare"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "results", phrase = "opposite results" }]
+
+[[lines]]
+id = "v03b-unstated-14"
+section = "unstated"
+show = "Parcel B's note leaves the destination empty, and Parcel A's note states one. That difference decides both results."
+scene = "compare"
+source = "notes.md#v03b-unstated"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "col-b-note", phrase = "leaves the destination empty" }, { id = "focus-2", target = "col-a-note", phrase = "Parcel A's note states one" }]
+
+[[lines]]
+id = "v03b-rule-01"
+section = "rule"
+show = "Places matter inside rules too. The shop keeps a list of the parcels on the van, called On The Van."
+scene = "rule-broken"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "list", phrase = "On The Van" }]
+
+[[lines]]
+id = "v03b-rule-02"
+section = "rule"
+show = "Someone writes a rule for it: for every parcel, if the van carries that parcel, then the parcel is on that list."
+scene = "rule-broken"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "binder", phrase = "for every parcel" }, { id = "focus-2", target = "condition", phrase = "if the van carries that parcel" }, { id = "focus-3", target = "conclusion", phrase = "then the parcel is on that list" }]
+
+[[lines]]
+id = "v03b-rule-03"
+section = "rule"
+show = "The rule looks right. But its condition leaves the destination out."
+scene = "rule-broken"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "gap", phrase = "leaves the destination out" }]
+
+[[lines]]
+id = "v03b-rule-04"
+section = "rule"
+show = "An empty place in a rule means not stated, just as it does in a claim. So this rule speaks only about notes whose destination was not stated."
+scene = "rule-broken"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "condition", phrase = "speaks only about notes" }]
+
+[[lines]]
+id = "v03b-rule-05"
+section = "rule"
+show = "In the playground, the rule sits beside both notes in the knowledge base, and the encoding has been reviewed."
+scene = "pg-08-broken-ready"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "kb-broken", phrase = "the rule sits beside" }]
+camera = "kb"
+camera_vertical = "kb"
+
+[[lines]]
+id = "v03b-rule-06"
+section = "rule"
+show = "We evaluate the claim that Parcel A is on the van list. The van does carry Parcel A, so the shop expects it to be there."
+scene = "pg-08-broken-ready"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "claim-on-a", phrase = "Parcel A is on the van list" }]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-rule-07"
+section = "rule"
+show = "The result is FALSE. Parcel A's note states Riverside, so the rule passes it by."
+scene = "pg-09-broken-a-false"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "false", phrase = "FALSE" }]
+camera = "result"
+camera_vertical = "result"
+
+[[lines]]
+id = "v03b-rule-08"
+section = "rule"
+show = "For Parcel B, the result is TRUE."
+scene = "pg-10-broken-b-true"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-true", phrase = "TRUE" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-rule-09"
+section = "rule"
+show = "The proof cites the rule and Parcel B's note, whose destination prints as underscore, exactly as the rule's condition leaves it."
+scene = "pg-10-broken-b-true"
+source = "notes.md#v03b-rule"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "citation", phrase = "cites the rule" }, { id = "focus-2", target = "given-b", phrase = "Parcel B's note" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-repair-01"
+section = "repair"
+show = "The writer meant every parcel the van carries, wherever it goes. So we say that, with a variable for the destination."
+scene = "rule-repaired"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "c-place", phrase = "a variable for the destination" }]
+
+[[lines]]
+id = "v03b-repair-02"
+section = "repair"
+show = "The repaired rule reads: for every parcel and every destination, if the van carries that parcel there, then the parcel is on the list."
+scene = "rule-repaired"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "binder", phrase = "for every parcel and every destination" }, { id = "focus-2", target = "condition", phrase = "if the van carries that parcel there" }, { id = "focus-3", target = "conclusion", phrase = "then the parcel is on the list" }]
+
+[[lines]]
+id = "v03b-repair-03"
+section = "repair"
+show = "The only change is the variable in the destination position; the condition and the conclusion stay the same."
+scene = "rule-repaired"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "c-place", phrase = "the variable in the destination position" }]
+
+[[lines]]
+id = "v03b-repair-04"
+section = "repair"
+show = "We try it in a fresh knowledge base, without the first rule, so nothing hides the result."
+scene = "pg-11-repaired-ready"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "kb-repaired", phrase = "a fresh knowledge base" }]
+camera = "kb"
+camera_vertical = "kb"
+
+[[lines]]
+id = "v03b-repair-05"
+section = "repair"
+show = "Parcel A is now on the list. The proof cites the repaired rule and A's note, with its destination, Riverside."
+scene = "pg-12-repaired-a-true"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "citation", phrase = "cites the repaired rule" }, { id = "focus-2", target = "given-a", phrase = "A's note" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-repair-06"
+section = "repair"
+show = "Parcel B is on the list as well."
+scene = "pg-13-repaired-b-true"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof-true", phrase = "on the list as well" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-repair-07"
+section = "repair"
+show = "Its note left the destination empty, and the rule's variable still matched it."
+scene = "pg-13-repaired-b-true"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "given-b", phrase = "left the destination empty" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-repair-08"
+section = "repair"
+show = "That is the difference to keep: a variable in a rule matches a stated value or an empty place. A variable in a claim needs a stated value."
+scene = "rule-repaired"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rule-reading", phrase = "a variable in a rule" }, { id = "focus-2", target = "claim-reading", phrase = "A variable in a claim" }]
+
+[[lines]]
+id = "v03b-repair-09"
+section = "repair"
+show = "In this same knowledge base, the claim that the van carries Parcel B to dollar place is still FALSE. The rule's variable reached Parcel B; the claim's variable does not."
+scene = "pg-14-repaired-b-claim-false"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "false", phrase = "still FALSE" }]
+camera = "result"
+camera_vertical = "result"
+
+[[lines]]
+id = "v03b-repair-10"
+section = "repair"
+show = "One more detail: the repaired rule still leaves the origin and the route out. Those places still mean not stated, and our notes don't state them either."
+scene = "places"
+source = "notes.md#v03b-repair"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "v-origin", phrase = "the origin" }, { id = "focus-2", target = "v-route", phrase = "and the route" }]
+
+[[lines]]
+id = "v03b-empty-note-01"
+section = "empty-note"
+show = "A note can even leave every place empty. Written with empty parentheses, carries says that something carried something, and names no one."
+scene = "no-args"
+source = "notes.md#v03b-empty-note"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "note", phrase = "empty parentheses" }]
+
+[[lines]]
+id = "v03b-empty-note-02"
+section = "empty-note"
+show = "It supports exactly one claim: carries with empty parentheses. A claim that names a carrier is FALSE, and so is a claim with a variable, because no place in the note is stated."
+scene = "no-args"
+source = "notes.md#v03b-empty-note"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "c1", phrase = "exactly one claim" }, { id = "focus-2", target = "c2-v", phrase = "names a carrier" }, { id = "focus-3", target = "c3-v", phrase = "a claim with a variable" }]
+
+[[lines]]
+id = "v03b-variation-01"
+section = "variation"
+show = "The same idea works with any predicate. A delivery note says that Noor receives Parcel C from Mira."
+scene = "receives"
+source = "notes.md#v03b-variation"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "title", phrase = "Noor receives Parcel C from Mira" }]
+
+[[lines]]
+id = "v03b-variation-02"
+section = "variation"
+show = "The places of receives are the recipient, the gift, and the donor."
+scene = "receives"
+source = "notes.md#v03b-variation"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "h-recipient", phrase = "the recipient" }, { id = "focus-2", target = "h-gift", phrase = "the gift" }, { id = "focus-3", target = "h-donor", phrase = "and the donor" }]
+
+[[lines]]
+id = "v03b-variation-03"
+section = "variation"
+show = "The claim that Noor receives Parcel C, with the donor left out, is FALSE. The note states Mira."
+scene = "receives"
+source = "notes.md#v03b-variation"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "c1", phrase = "the donor left out" }, { id = "focus-2", target = "c1-v", phrase = "is FALSE" }]
+
+[[lines]]
+id = "v03b-variation-04"
+section = "variation"
+show = "With dollar sender in that place, the claim is TRUE, because the note states a donor."
+scene = "receives"
+source = "notes.md#v03b-variation"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "sender", phrase = "dollar sender" }, { id = "focus-2", target = "c2-v", phrase = "the claim is TRUE" }]
+
+[[lines]]
+id = "v03b-closing-01"
+section = "closing"
+show = "Here is what we found."
+scene = "closing"
+source = "notes.md#v03b-closing"
+only = ["long"]
+
+[[lines]]
+id = "v03b-closing-02"
+section = "closing"
+show = "An empty place means not stated, and it matches only another empty place."
+scene = "closing"
+source = "notes.md#v03b-closing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "one", phrase = "An empty place means not stated" }]
+
+[[lines]]
+id = "v03b-closing-03"
+section = "closing"
+show = "To mean some value, write a variable. In a claim, a variable needs a stated value."
+scene = "closing"
+source = "notes.md#v03b-closing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "two", phrase = "In a claim" }]
+
+[[lines]]
+id = "v03b-closing-04"
+section = "closing"
+show = "In a rule, a variable matches a stated value or an empty place. A rule that leaves a place out speaks only about notes that left it out too."
+scene = "closing"
+source = "notes.md#v03b-closing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "three", phrase = "In a rule" }]
+
+[[lines]]
+id = "v03b-closing-05"
+section = "closing"
+show = "Saying exactly what we mean is part of the symbolic foundation of this course: the engine checks exactly what we write."
+scene = "closing"
+source = "notes.md#v03b-closing"
+only = ["long"]
+
+[[lines]]
+id = "v03b-closing-06"
+section = "closing"
+show = "Next, we'll join claims with and, or, and not."
+scene = "closing"
+source = "notes.md#v03b-closing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "next", phrase = "and, or, and not" }]
+
+[[lines]]
+id = "v03b-short-story-01"
+section = "short-story"
+show = "A shop's van carries Parcel A to Riverside, and the driver's log says exactly that."
+scene = "short-van"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "detail", phrase = "to Riverside" }]
+
+[[lines]]
+id = "v03b-short-story-02"
+section = "short-story"
+show = "Someone leaves the destination off a claim, because they only want to know whether the van carries Parcel A."
+scene = "pg-02-a-ready"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "claim-a-short", phrase = "leaves the destination off" }]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-short-story-03"
+section = "short-story"
+show = "The result is FALSE."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "proof-false", phrase = "FALSE" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-short-story-04"
+section = "short-story"
+show = "In this engine, an empty place means not stated. It doesn't mean any destination."
+scene = "pg-03-a-short-false"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "why-gap", phrase = "an empty place means not stated" }]
+camera = "proof"
+camera_vertical = "proof"
+
+[[lines]]
+id = "v03b-short-story-05"
+section = "short-story"
+show = "The note says Riverside, so a claim with its destination not stated matches no note."
+scene = "short-van"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "detail", phrase = "The note says Riverside" }]
+
+[[lines]]
+id = "v03b-short-story-06"
+section = "short-story"
+show = "Write a variable, dollar place, in that position when you mean to some destination."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "claim-var", phrase = "dollar place" }]
+camera = "claim"
+camera_vertical = "claim"
+
+[[lines]]
+id = "v03b-short-story-07"
+section = "short-story"
+show = "Now the claim is TRUE, because the note states a destination: Riverside."
+scene = "pg-04-a-variable-true"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "true", phrase = "TRUE" }]
+camera = "short-proof"
+camera_vertical = "short-proof"
+
+[[lines]]
+id = "v03b-short-story-08"
+section = "short-story"
+show = "Blank is not any. Leave a place empty only when you mean not stated, and write a variable when you mean some value."
+scene = "short-close"
+source = "notes.md#v03b-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "label", phrase = "Blank is not any" }]
+
+[scenes.van]
+kind = "image"
+url = "build/cards/van.svg"
+scale = 3
+
+[scenes.van.targets.both]
+elements = ["a-title", "b-title"]
+continuity = "van-both"
+
+[scenes.van.targets.a]
+element = "a-title"
+continuity = "van-a"
+
+[scenes.van.targets.b]
+element = "b-title"
+continuity = "van-b"
+
+[scenes.van.targets.a-dest]
+element = "a-body"
+continuity = "van-a-dest"
+
+[scenes.van.targets.b-dest]
+element = "b-body"
+continuity = "van-b-dest"
+
+[scenes.van.targets.log]
+element = "log"
+continuity = "van-log"
+
+[scenes.purpose]
+kind = "image"
+url = "build/cards/purpose.svg"
+scale = 3
+
+[scenes.purpose.targets.not-stated]
+element = "not-stated"
+continuity = "purpose-not-stated"
+
+[scenes.purpose.targets.some-value]
+element = "some-value"
+continuity = "purpose-some-value"
+
+[scenes.purpose.targets.in-rule]
+element = "in-rule"
+continuity = "purpose-in-rule"
+
+[scenes.purpose.targets.goal]
+element = "goal"
+continuity = "purpose-goal"
+
+[scenes.purpose.targets.limit]
+element = "limit"
+continuity = "purpose-limit"
+
+[scenes.places]
+kind = "image"
+url = "build/cards/places.svg"
+scale = 3
+
+[scenes.places.targets.h-carrier]
+element = "h-carrier"
+continuity = "places-h-carrier"
+
+[scenes.places.targets.h-cargo]
+element = "h-cargo"
+continuity = "places-h-cargo"
+
+[scenes.places.targets.h-destination]
+element = "h-destination"
+continuity = "places-h-destination"
+
+[scenes.places.targets.h-origin]
+element = "h-origin"
+continuity = "places-h-origin"
+
+[scenes.places.targets.h-route]
+element = "h-route"
+continuity = "places-h-route"
+
+[scenes.places.targets.v-carrier]
+element = "v-carrier"
+continuity = "places-v-carrier"
+
+[scenes.places.targets.v-cargo]
+element = "v-cargo"
+continuity = "places-v-cargo"
+
+[scenes.places.targets.v-destination]
+element = "v-destination"
+continuity = "places-v-destination"
+
+[scenes.places.targets.v-origin]
+element = "v-origin"
+continuity = "places-v-origin"
+
+[scenes.places.targets.v-route]
+element = "v-route"
+continuity = "places-v-route"
+
+[scenes.places.targets.code]
+element = "code"
+continuity = "places-code"
+
+[scenes.places.targets.footer]
+element = "footer"
+continuity = "places-footer"
+
+[scenes.meaning]
+kind = "image"
+url = "build/cards/meaning.svg"
+scale = 3
+
+[scenes.meaning.targets.not-stated]
+element = "not-stated"
+continuity = "meaning-not-stated"
+
+[scenes.meaning.targets.not-stated-code]
+element = "not-stated-code"
+continuity = "meaning-not-stated-code"
+
+[scenes.meaning.targets.some]
+element = "some"
+continuity = "meaning-some"
+
+[scenes.meaning.targets.some-code]
+element = "some-code"
+continuity = "meaning-some-code"
+
+[scenes.meaning.targets.some-var]
+element = "some-code"
+continuity = "meaning-some-var"
+span = { text = "$place" }
+
+[scenes.meaning.targets.footer]
+element = "footer"
+continuity = "meaning-footer"
+
+[scenes.compare]
+kind = "image"
+url = "build/cards/compare.svg"
+scale = 3
+
+[scenes.compare.targets.col-a-note]
+element = "col-a-note"
+continuity = "compare-col-a-note"
+
+[scenes.compare.targets.col-b-note]
+element = "col-b-note"
+continuity = "compare-col-b-note"
+
+[scenes.compare.targets.results]
+elements = ["a-left", "b-left", "a-var", "b-var"]
+continuity = "compare-results"
+
+[scenes.compare.targets.footer]
+element = "footer"
+continuity = "compare-footer"
+
+[scenes.underscore]
+kind = "image"
+url = "build/cards/underscore.svg"
+scale = 3
+
+[scenes.underscore.targets.left-out]
+element = "left-out"
+continuity = "underscore-left-out"
+
+[scenes.underscore.targets.underscore]
+element = "underscore"
+continuity = "underscore-underscore"
+
+[scenes.underscore.targets.underscore-mark]
+element = "underscore"
+continuity = "underscore-underscore-mark"
+span = { text = "_" }
+
+[scenes.underscore.targets.footer]
+element = "footer"
+continuity = "underscore-footer"
+
+[scenes.rule-broken]
+kind = "image"
+url = "build/cards/rule-broken.svg"
+scale = 3
+
+[scenes.rule-broken.targets.binder]
+element = "binder"
+continuity = "rule-broken-binder"
+
+[scenes.rule-broken.targets.all]
+element = "all"
+continuity = "rule-broken-all"
+span = { text = "all" }
+
+[scenes.rule-broken.targets.var-p]
+element = "var-p"
+continuity = "rule-broken-var-p"
+
+[scenes.rule-broken.targets.colon]
+element = "colon"
+continuity = "rule-broken-colon"
+
+[scenes.rule-broken.targets.condition]
+element = "condition"
+continuity = "rule-broken-condition"
+
+[scenes.rule-broken.targets.c-prefix]
+element = "c-prefix"
+continuity = "rule-broken-c-prefix"
+
+[scenes.rule-broken.targets.c-var]
+element = "c-var"
+continuity = "rule-broken-c-var"
+
+[scenes.rule-broken.targets.c-close]
+element = "c-close"
+continuity = "rule-broken-c-close"
+
+[scenes.rule-broken.targets.conclusion]
+element = "conclusion"
+continuity = "rule-broken-conclusion"
+
+[scenes.rule-broken.targets.arrow]
+element = "arrow"
+continuity = "rule-broken-arrow"
+span = { text = "->" }
+
+[scenes.rule-broken.targets.m-prefix]
+element = "m-prefix"
+continuity = "rule-broken-m-prefix"
+
+[scenes.rule-broken.targets.m-var]
+element = "m-var"
+continuity = "rule-broken-m-var"
+
+[scenes.rule-broken.targets.list]
+element = "list"
+continuity = "rule-broken-list"
+span = { text = "OnTheVan" }
+
+[scenes.rule-broken.targets.period]
+element = "period"
+continuity = "rule-broken-period"
+
+[scenes.rule-broken.targets.gap]
+element = "gap"
+continuity = "rule-broken-gap"
+
+[scenes.rule-repaired]
+kind = "image"
+url = "build/cards/rule-repaired.svg"
+scale = 3
+
+[scenes.rule-repaired.targets.binder]
+element = "binder"
+continuity = "rule-repaired-binder"
+
+[scenes.rule-repaired.targets.all]
+element = "all"
+continuity = "rule-repaired-all"
+span = { text = "all" }
+
+[scenes.rule-repaired.targets.var-p]
+element = "var-p"
+continuity = "rule-repaired-var-p"
+
+[scenes.rule-repaired.targets.comma]
+element = "comma"
+continuity = "rule-repaired-comma"
+
+[scenes.rule-repaired.targets.var-place]
+element = "var-place"
+continuity = "rule-repaired-var-place"
+
+[scenes.rule-repaired.targets.colon]
+element = "colon"
+continuity = "rule-repaired-colon"
+
+[scenes.rule-repaired.targets.condition]
+element = "condition"
+continuity = "rule-repaired-condition"
+
+[scenes.rule-repaired.targets.c-prefix]
+element = "c-prefix"
+continuity = "rule-repaired-c-prefix"
+
+[scenes.rule-repaired.targets.c-var]
+element = "c-var"
+continuity = "rule-repaired-c-var"
+
+[scenes.rule-repaired.targets.c-comma]
+element = "c-comma"
+continuity = "rule-repaired-c-comma"
+
+[scenes.rule-repaired.targets.c-place]
+element = "c-place"
+continuity = "rule-repaired-c-place"
+
+[scenes.rule-repaired.targets.c-close]
+element = "c-close"
+continuity = "rule-repaired-c-close"
+
+[scenes.rule-repaired.targets.conclusion]
+element = "conclusion"
+continuity = "rule-repaired-conclusion"
+
+[scenes.rule-repaired.targets.arrow]
+element = "arrow"
+continuity = "rule-repaired-arrow"
+span = { text = "->" }
+
+[scenes.rule-repaired.targets.m-prefix]
+element = "m-prefix"
+continuity = "rule-repaired-m-prefix"
+
+[scenes.rule-repaired.targets.m-var]
+element = "m-var"
+continuity = "rule-repaired-m-var"
+
+[scenes.rule-repaired.targets.list]
+element = "list"
+continuity = "rule-repaired-list"
+span = { text = "OnTheVan" }
+
+[scenes.rule-repaired.targets.period]
+element = "period"
+continuity = "rule-repaired-period"
+
+[scenes.rule-repaired.targets.rule-reading]
+element = "rule-reading"
+continuity = "rule-repaired-rule-reading"
+
+[scenes.rule-repaired.targets.claim-reading]
+element = "claim-reading"
+continuity = "rule-repaired-claim-reading"
+
+[scenes.no-args]
+kind = "image"
+url = "build/cards/no-args.svg"
+scale = 3
+
+[scenes.no-args.targets.note]
+element = "note"
+continuity = "no-args-note"
+
+[scenes.no-args.targets.c1]
+element = "c1"
+continuity = "no-args-c1"
+
+[scenes.no-args.targets.c1-v]
+element = "c1-v"
+continuity = "no-args-c1-v"
+
+[scenes.no-args.targets.c2]
+element = "c2"
+continuity = "no-args-c2"
+
+[scenes.no-args.targets.c2-v]
+element = "c2-v"
+continuity = "no-args-c2-v"
+
+[scenes.no-args.targets.c3]
+element = "c3"
+continuity = "no-args-c3"
+
+[scenes.no-args.targets.c3-v]
+element = "c3-v"
+continuity = "no-args-c3-v"
+
+[scenes.no-args.targets.footer]
+element = "footer"
+continuity = "no-args-footer"
+
+[scenes.receives]
+kind = "image"
+url = "build/cards/receives.svg"
+scale = 3
+
+[scenes.receives.targets.title]
+element = "title"
+continuity = "receives-title"
+
+[scenes.receives.targets.h-recipient]
+element = "h-recipient"
+continuity = "receives-h-recipient"
+
+[scenes.receives.targets.h-gift]
+element = "h-gift"
+continuity = "receives-h-gift"
+
+[scenes.receives.targets.h-donor]
+element = "h-donor"
+continuity = "receives-h-donor"
+
+[scenes.receives.targets.note]
+element = "note"
+continuity = "receives-note"
+
+[scenes.receives.targets.c1]
+element = "c1"
+continuity = "receives-c1"
+
+[scenes.receives.targets.c1-v]
+element = "c1-v"
+continuity = "receives-c1-v"
+
+[scenes.receives.targets.c2]
+element = "c2"
+continuity = "receives-c2"
+
+[scenes.receives.targets.c2-v]
+element = "c2-v"
+continuity = "receives-c2-v"
+
+[scenes.receives.targets.sender]
+element = "c2"
+continuity = "receives-sender"
+span = { text = "$sender" }
+
+[scenes.closing]
+kind = "image"
+url = "build/cards/closing.svg"
+scale = 3
+
+[scenes.closing.targets.one]
+element = "one"
+continuity = "closing-one"
+
+[scenes.closing.targets.two]
+element = "two"
+continuity = "closing-two"
+
+[scenes.closing.targets.three]
+element = "three"
+continuity = "closing-three"
+
+[scenes.closing.targets.next]
+element = "next"
+continuity = "closing-next"
+
+[scenes.short-van]
+kind = "image"
+url = "build/cards/short-van.svg"
+scale = 3
+
+[scenes.short-van.targets.label]
+element = "label"
+continuity = "short-van-label"
+
+[scenes.short-van.targets.detail]
+element = "detail-0"
+continuity = "short-van-detail"
+span = { text = "Riverside" }
+
+[scenes.short-close]
+kind = "image"
+url = "build/cards/short-close.svg"
+scale = 3
+
+[scenes.short-close.targets.label]
+element = "label"
+continuity = "short-close-label"
+
+[scenes.short-close.targets.detail]
+element = "detail-0"
+continuity = "short-close-detail"
+
+[scenes.pg-01-a-review]
+kind = "image"
+url = "build/cards/pg-01-a-review.svg"
+scale = 3
+
+[scenes.pg-01-a-review.targets.review-a]
+element = "screen"
+capture = { receipt = "build/playground/01-a-review.targets.json", target = "review-text/Van carries ParcelA to Riverside/1" }
+continuity = "01-a-review-review-a"
+
+[scenes.pg-01-a-review.targets.review-action]
+element = "screen"
+capture = { receipt = "build/playground/01-a-review.targets.json", target = "review-action" }
+continuity = "01-a-review-review-action"
+
+[scenes.pg-01-a-review.targets.region-review]
+element = "screen"
+capture = { receipt = "build/playground/01-a-review.targets.json", target = "review" }
+
+[scenes.pg-01-a-review.targets.region-review-action]
+element = "screen"
+capture = { receipt = "build/playground/01-a-review.targets.json", target = "review-action" }
+
+[scenes.pg-01-a-review.cameras.review]
+union = ["region-review", "region-review-action"]
+
+[scenes.pg-02-a-ready]
+kind = "image"
+url = "build/cards/pg-02-a-ready.svg"
+scale = 3
+
+[scenes.pg-02-a-ready.targets.claim-a-short]
+element = "screen"
+capture = { receipt = "build/playground/02-a-ready.targets.json", target = "claim-text/carries(Van, ParcelA)./1" }
+continuity = "02-a-ready-claim-a-short"
+
+[scenes.pg-02-a-ready.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/02-a-ready.targets.json", target = "claim-field" }
+
+[scenes.pg-02-a-ready.targets.region-kb]
+element = "screen"
+capture = { receipt = "build/playground/02-a-ready.targets.json", target = "kb" }
+
+[scenes.pg-02-a-ready.cameras.claim]
+union = ["region-claim-field"]
+
+[scenes.pg-02-a-ready.cameras.inputs]
+union = ["region-kb", "region-claim-field"]
+
+[scenes.pg-03-a-short-false]
+kind = "image"
+url = "build/cards/pg-03-a-short-false.svg"
+scale = 3
+
+[scenes.pg-03-a-short-false.targets.false]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "result-verdict" }
+continuity = "03-a-short-false-false"
+
+[scenes.pg-03-a-short-false.targets.kb-riverside]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "kb-text/Riverside/1" }
+continuity = "03-a-short-false-kb-riverside"
+
+[scenes.pg-03-a-short-false.targets.proof-false]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "proof-verdict/FALSE/1" }
+continuity = "03-a-short-false-proof-false"
+
+[scenes.pg-03-a-short-false.targets.why-gap]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "why/carries.destination(_)/1" }
+continuity = "03-a-short-false-why-gap"
+
+[scenes.pg-03-a-short-false.targets.region-kb]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "kb" }
+
+[scenes.pg-03-a-short-false.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "claim-field" }
+
+[scenes.pg-03-a-short-false.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "proof-content" }
+
+[scenes.pg-03-a-short-false.targets.region-result]
+element = "screen"
+capture = { receipt = "build/playground/03-a-short-false.targets.json", target = "result" }
+
+[scenes.pg-03-a-short-false.cameras.inputs]
+union = ["region-kb", "region-claim-field"]
+
+[scenes.pg-03-a-short-false.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-03-a-short-false.cameras.result]
+union = ["region-claim-field", "region-result"]
+
+[scenes.pg-04-a-variable-true]
+kind = "image"
+url = "build/cards/pg-04-a-variable-true.svg"
+scale = 3
+
+[scenes.pg-04-a-variable-true.targets.claim-var]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "claim-text/$place/1" }
+continuity = "04-a-variable-true-claim-var"
+
+[scenes.pg-04-a-variable-true.targets.proof-dest]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "proof-verdict/to Riverside/1" }
+continuity = "04-a-variable-true-proof-dest"
+
+[scenes.pg-04-a-variable-true.targets.proof-gaps]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "proof-verdict/from _ via _/1" }
+continuity = "04-a-variable-true-proof-gaps"
+
+[scenes.pg-04-a-variable-true.targets.proof-true]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "proof-verdict/TRUE/1" }
+continuity = "04-a-variable-true-proof-true"
+
+[scenes.pg-04-a-variable-true.targets.true]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "result-verdict" }
+continuity = "04-a-variable-true-true"
+
+[scenes.pg-04-a-variable-true.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "claim-field" }
+
+[scenes.pg-04-a-variable-true.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "proof-content" }
+
+[scenes.pg-04-a-variable-true.targets.region-proof-all-ink]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "proof-all-ink" }
+
+[scenes.pg-04-a-variable-true.targets.region-result]
+element = "screen"
+capture = { receipt = "build/playground/04-a-variable-true.targets.json", target = "result" }
+
+[scenes.pg-04-a-variable-true.cameras.claim]
+union = ["region-claim-field"]
+
+[scenes.pg-04-a-variable-true.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-04-a-variable-true.cameras.short-proof]
+union = ["region-proof-all-ink", "region-result"]
+
+[scenes.pg-05-b-review]
+kind = "image"
+url = "build/cards/pg-05-b-review.svg"
+scale = 3
+
+[scenes.pg-05-b-review.targets.review-action]
+element = "screen"
+capture = { receipt = "build/playground/05-b-review.targets.json", target = "review-action" }
+continuity = "05-b-review-review-action"
+
+[scenes.pg-05-b-review.targets.review-b]
+element = "screen"
+capture = { receipt = "build/playground/05-b-review.targets.json", target = "review-text/Van carries ParcelB/1" }
+continuity = "05-b-review-review-b"
+
+[scenes.pg-05-b-review.targets.region-review]
+element = "screen"
+capture = { receipt = "build/playground/05-b-review.targets.json", target = "review" }
+
+[scenes.pg-05-b-review.targets.region-review-action]
+element = "screen"
+capture = { receipt = "build/playground/05-b-review.targets.json", target = "review-action" }
+
+[scenes.pg-05-b-review.cameras.review]
+union = ["region-review", "region-review-action"]
+
+[scenes.pg-06-b-short-true]
+kind = "image"
+url = "build/cards/pg-06-b-short-true.svg"
+scale = 3
+
+[scenes.pg-06-b-short-true.targets.proof-to-gap]
+element = "screen"
+capture = { receipt = "build/playground/06-b-short-true.targets.json", target = "proof-verdict/to _/1" }
+continuity = "06-b-short-true-proof-to-gap"
+
+[scenes.pg-06-b-short-true.targets.proof-true]
+element = "screen"
+capture = { receipt = "build/playground/06-b-short-true.targets.json", target = "proof-verdict/TRUE/1" }
+continuity = "06-b-short-true-proof-true"
+
+[scenes.pg-06-b-short-true.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/06-b-short-true.targets.json", target = "proof-content" }
+
+[scenes.pg-06-b-short-true.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-07-b-variable-false]
+kind = "image"
+url = "build/cards/pg-07-b-variable-false.svg"
+scale = 3
+
+[scenes.pg-07-b-variable-false.targets.claim-var]
+element = "screen"
+capture = { receipt = "build/playground/07-b-variable-false.targets.json", target = "claim-text/$place/1" }
+continuity = "07-b-variable-false-claim-var"
+
+[scenes.pg-07-b-variable-false.targets.proof-false]
+element = "screen"
+capture = { receipt = "build/playground/07-b-variable-false.targets.json", target = "proof-verdict/FALSE/1" }
+continuity = "07-b-variable-false-proof-false"
+
+[scenes.pg-07-b-variable-false.targets.why-riverside]
+element = "screen"
+capture = { receipt = "build/playground/07-b-variable-false.targets.json", target = "why/carries.destination(riverside)/1" }
+continuity = "07-b-variable-false-why-riverside"
+
+[scenes.pg-07-b-variable-false.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/07-b-variable-false.targets.json", target = "claim-field" }
+
+[scenes.pg-07-b-variable-false.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/07-b-variable-false.targets.json", target = "proof-content" }
+
+[scenes.pg-07-b-variable-false.cameras.claim]
+union = ["region-claim-field"]
+
+[scenes.pg-07-b-variable-false.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-08-broken-ready]
+kind = "image"
+url = "build/cards/pg-08-broken-ready.svg"
+scale = 3
+
+[scenes.pg-08-broken-ready.targets.claim-on-a]
+element = "screen"
+capture = { receipt = "build/playground/08-broken-ready.targets.json", target = "claim-text/member(ParcelA, OnTheVan)./1" }
+continuity = "08-broken-ready-claim-on-a"
+
+[scenes.pg-08-broken-ready.targets.kb-broken]
+element = "screen"
+capture = { receipt = "build/playground/08-broken-ready.targets.json", target = "kb-text/all $p: carries(Van, $p) -> member($p, OnTheVan)./1" }
+continuity = "08-broken-ready-kb-broken"
+
+[scenes.pg-08-broken-ready.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/08-broken-ready.targets.json", target = "claim-field" }
+
+[scenes.pg-08-broken-ready.targets.region-kb]
+element = "screen"
+capture = { receipt = "build/playground/08-broken-ready.targets.json", target = "kb" }
+
+[scenes.pg-08-broken-ready.cameras.claim]
+union = ["region-claim-field"]
+
+[scenes.pg-08-broken-ready.cameras.kb]
+union = ["region-kb"]
+
+[scenes.pg-09-broken-a-false]
+kind = "image"
+url = "build/cards/pg-09-broken-a-false.svg"
+scale = 3
+
+[scenes.pg-09-broken-a-false.targets.false]
+element = "screen"
+capture = { receipt = "build/playground/09-broken-a-false.targets.json", target = "result-verdict" }
+continuity = "09-broken-a-false-false"
+
+[scenes.pg-09-broken-a-false.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/09-broken-a-false.targets.json", target = "claim-field" }
+
+[scenes.pg-09-broken-a-false.targets.region-result]
+element = "screen"
+capture = { receipt = "build/playground/09-broken-a-false.targets.json", target = "result" }
+
+[scenes.pg-09-broken-a-false.cameras.result]
+union = ["region-claim-field", "region-result"]
+
+[scenes.pg-10-broken-b-true]
+kind = "image"
+url = "build/cards/pg-10-broken-b-true.svg"
+scale = 3
+
+[scenes.pg-10-broken-b-true.targets.citation]
+element = "screen"
+capture = { receipt = "build/playground/10-broken-b-true.targets.json", target = "derived-row" }
+continuity = "10-broken-b-true-citation"
+
+[scenes.pg-10-broken-b-true.targets.given-b]
+element = "screen"
+capture = { receipt = "build/playground/10-broken-b-true.targets.json", target = "given-b" }
+continuity = "10-broken-b-true-given-b"
+
+[scenes.pg-10-broken-b-true.targets.proof-true]
+element = "screen"
+capture = { receipt = "build/playground/10-broken-b-true.targets.json", target = "proof-verdict/TRUE/1" }
+continuity = "10-broken-b-true-proof-true"
+
+[scenes.pg-10-broken-b-true.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/10-broken-b-true.targets.json", target = "proof-content" }
+
+[scenes.pg-10-broken-b-true.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-11-repaired-ready]
+kind = "image"
+url = "build/cards/pg-11-repaired-ready.svg"
+scale = 3
+
+[scenes.pg-11-repaired-ready.targets.kb-repaired]
+element = "screen"
+capture = { receipt = "build/playground/11-repaired-ready.targets.json", target = "kb-text/all $p, $place: carries(Van, $p, $place) -> member($p, OnTheVan)./1" }
+continuity = "11-repaired-ready-kb-repaired"
+
+[scenes.pg-11-repaired-ready.targets.region-kb]
+element = "screen"
+capture = { receipt = "build/playground/11-repaired-ready.targets.json", target = "kb" }
+
+[scenes.pg-11-repaired-ready.cameras.kb]
+union = ["region-kb"]
+
+[scenes.pg-12-repaired-a-true]
+kind = "image"
+url = "build/cards/pg-12-repaired-a-true.svg"
+scale = 3
+
+[scenes.pg-12-repaired-a-true.targets.citation]
+element = "screen"
+capture = { receipt = "build/playground/12-repaired-a-true.targets.json", target = "derived-row" }
+continuity = "12-repaired-a-true-citation"
+
+[scenes.pg-12-repaired-a-true.targets.given-a]
+element = "screen"
+capture = { receipt = "build/playground/12-repaired-a-true.targets.json", target = "given-a" }
+continuity = "12-repaired-a-true-given-a"
+
+[scenes.pg-12-repaired-a-true.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/12-repaired-a-true.targets.json", target = "proof-content" }
+
+[scenes.pg-12-repaired-a-true.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-13-repaired-b-true]
+kind = "image"
+url = "build/cards/pg-13-repaired-b-true.svg"
+scale = 3
+
+[scenes.pg-13-repaired-b-true.targets.given-b]
+element = "screen"
+capture = { receipt = "build/playground/13-repaired-b-true.targets.json", target = "given-b" }
+continuity = "13-repaired-b-true-given-b"
+
+[scenes.pg-13-repaired-b-true.targets.proof-true]
+element = "screen"
+capture = { receipt = "build/playground/13-repaired-b-true.targets.json", target = "proof-verdict/TRUE/1" }
+continuity = "13-repaired-b-true-proof-true"
+
+[scenes.pg-13-repaired-b-true.targets.region-proof-content]
+element = "screen"
+capture = { receipt = "build/playground/13-repaired-b-true.targets.json", target = "proof-content" }
+
+[scenes.pg-13-repaired-b-true.cameras.proof]
+union = ["region-proof-content"]
+
+[scenes.pg-14-repaired-b-claim-false]
+kind = "image"
+url = "build/cards/pg-14-repaired-b-claim-false.svg"
+scale = 3
+
+[scenes.pg-14-repaired-b-claim-false.targets.false]
+element = "screen"
+capture = { receipt = "build/playground/14-repaired-b-claim-false.targets.json", target = "result-verdict" }
+continuity = "14-repaired-b-claim-false-false"
+
+[scenes.pg-14-repaired-b-claim-false.targets.region-claim-field]
+element = "screen"
+capture = { receipt = "build/playground/14-repaired-b-claim-false.targets.json", target = "claim-field" }
+
+[scenes.pg-14-repaired-b-claim-false.targets.region-result]
+element = "screen"
+capture = { receipt = "build/playground/14-repaired-b-claim-false.targets.json", target = "result" }
+
+[scenes.pg-14-repaired-b-claim-false.cameras.result]
+union = ["region-claim-field", "region-result"]

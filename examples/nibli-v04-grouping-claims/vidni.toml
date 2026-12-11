@@ -1,0 +1,1021 @@
+schema = 1
+[meta]
+title = "And, Or and Not at the Parcel Shop"
+subtitle = "Reasoning from First Principles"
+language = "en"
+strict = true
+default_scene = "counter"
+
+[voice]
+draft = "piper:en_US-joe-medium"
+length_scale = 1.04
+respell = [{ text = "Nibli", say = "Nibbly" }]
+heard_as = [{ heard = "nibbly", means = "nibli" }]
+
+[emphasis]
+min_duration = 3.0
+
+[timing]
+lead_in = 0.6
+line_gap = 0.32
+section_gap = 0.65
+tail = 1.2
+
+[style]
+theme = "../themes/quine"
+
+[lint]
+banned = ['\bquestions?\b', 'pause and', 'predict what', 'UNDETERMINED']
+
+[[cuts]]
+id = "long"
+aspect = "16:9"
+captions = "both"
+platforms = ["youtube"]
+
+[[cuts]]
+id = "short"
+aspect = "9:16"
+captions = "burned"
+platforms = ["youtube-shorts"]
+
+[music]
+track = "none"
+
+[publish]
+description = "The parcel shop requires a shipping label and at least one receipt. Two readings of its checklist agree until a digital receipt is the only entry on a dispatch note."
+tags = ["neuro-symbolic reasoning", "Nibli KR", "symbolic reasoning", "logic"]
+
+[publish.titles]
+youtube = "And, Or and Not at the Parcel Shop | Neuro-Symbolic Lesson 6"
+youtube-shorts = "The Missing Shipping Label | Neuro-Symbolic Lesson 6"
+
+[sections.dispatch]
+label = ""
+chapter = "The dispatch note"
+
+[sections.entries]
+label = ""
+chapter = "From an entry to a claim"
+
+[sections.grouping]
+label = ""
+chapter = "Two readings of the checklist"
+
+[sections.missing]
+label = ""
+chapter = "The digital receipt by itself"
+
+[sections.rows]
+label = ""
+chapter = "Where the readings disagree"
+
+[sections.operators]
+label = ""
+chapter = "Exactly one, both or neither"
+
+[sections.absence]
+label = ""
+chapter = "What the missing paper entry supports"
+
+[sections.premise]
+label = ""
+chapter = "What the clerk can record"
+
+[sections.pickup]
+label = ""
+chapter = "A pickup notice at the same counter"
+
+[sections.short-story]
+label = ""
+chapter = ""
+
+[[lines]]
+id = "v04-dispatch-01"
+section = "dispatch"
+show = "Back at the shop, another parcel is ready to go on the van. The clerk has one last piece of paperwork to close."
+scene = "counter"
+source = "notes.md#v04-dispatch"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "parcel", phrase = "another parcel" }]
+
+[[lines]]
+id = "v04-dispatch-02"
+section = "dispatch"
+show = "The dispatch note lists what the clerk has checked for this parcel. Two entries are on it so far."
+scene = "counter"
+source = "notes.md#v04-dispatch"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "note", phrase = "dispatch note" }]
+
+[[lines]]
+id = "v04-dispatch-03"
+section = "dispatch"
+show = "One is the shipping label, and the other is a digital receipt. The customer asked for a copy by email."
+scene = "counter"
+source = "notes.md#v04-dispatch"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "label", phrase = "shipping label" }, { id = "focus-2", target = "digital", phrase = "digital receipt" }]
+
+[[lines]]
+id = "v04-dispatch-04"
+section = "dispatch"
+show = "The shop's checklist requires a shipping label every time. The clerk also needs an entry for a receipt."
+scene = "policy"
+source = "notes.md#v04-dispatch"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "label", phrase = "a shipping label" }]
+
+[[lines]]
+id = "v04-dispatch-05"
+section = "dispatch"
+show = "The receipt can be paper or digital. If the customer takes a paper copy as well as the email, the paperwork still qualifies."
+scene = "policy"
+source = "notes.md#v04-dispatch"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "choice", phrase = "paper or digital" }]
+
+[[lines]]
+id = "v04-dispatch-06"
+section = "dispatch"
+show = "Where the choice begins makes a difference. In Neuro-Symbolic Lesson 6, we'll put that choice into a claim the clerk can check."
+scene = "policy"
+source = "notes.md#v04-dispatch"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "goal", phrase = "Where the choice begins" }]
+
+[[lines]]
+id = "v04-entries-01"
+section = "entries"
+show = "The clerk enters the shipping label on one line and the digital receipt on the next. Here are those two records in the playground."
+scene = "entries"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rawlabel", phrase = "shipping label" }, { id = "focus-2", target = "rawdigital", phrase = "digital receipt" }]
+
+[[lines]]
+id = "v04-entries-02"
+section = "entries"
+show = "The word member is the predicate name. It expresses a relationship we already know from the shop's lists."
+scene = "syntax"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "pred", phrase = "word member" }]
+
+[[lines]]
+id = "v04-entries-03"
+section = "entries"
+show = "The first place names the entry. The second place names the list it belongs to. Here that list is the dispatch note."
+scene = "syntax"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "first", phrase = "first place" }, { id = "focus-2", target = "second", phrase = "second place" }]
+
+[[lines]]
+id = "v04-entries-04"
+section = "entries"
+show = "The shipping label is listed. This whole line records the clerk's observation for one parcel."
+scene = "syntax"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "read", phrase = "The shipping label is listed" }]
+
+[[lines]]
+id = "v04-entries-05"
+section = "entries"
+show = "A paper receipt is listed, or a digital receipt is listed. Each side can now be checked against the same note."
+scene = "or-claim"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "left", phrase = "paper receipt" }, { id = "focus-2", target = "right", phrase = "digital receipt" }]
+
+[[lines]]
+id = "v04-entries-06"
+section = "entries"
+show = "The vertical bar joins those two whole claims. We can read it out loud as the word or."
+scene = "or-claim"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "bar", phrase = "vertical bar" }]
+
+[[lines]]
+id = "v04-entries-07"
+section = "entries"
+show = "The claim comes back true. The digital entry supplies one of the two ways to satisfy it, even with no paper entry."
+scene = "or-claim"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "verdict", phrase = "comes back true" }]
+
+[[lines]]
+id = "v04-entries-08"
+section = "entries"
+show = "Inclusive or also allows both receipts. After adding a paper copy on a separate example note, the same claim still comes back true."
+scene = "or-both"
+source = "notes.md#v04-entries"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "both", phrase = "both receipts" }]
+
+[[lines]]
+id = "v04-grouping-01"
+section = "grouping"
+show = "The top word on the left is and. As in the shop's earlier parcel rule, both branches underneath it have to hold."
+scene = "trees-full"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "ltop", phrase = "top word on the left" }]
+
+[[lines]]
+id = "v04-grouping-02"
+section = "grouping"
+show = "One branch requires the label. The other branch gives the clerk a choice between the two receipts."
+scene = "trees-full"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "llabel", phrase = "One branch" }, { id = "focus-2", target = "lchoice", phrase = "other branch" }]
+
+[[lines]]
+id = "v04-grouping-03"
+section = "grouping"
+show = "The parentheses enclose the choice. Either path through those parentheses still leaves a shipping label to account for."
+scene = "trees-full"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "lparen", phrase = "parentheses enclose the choice" }]
+
+[[lines]]
+id = "v04-grouping-04"
+section = "grouping"
+show = "The top word on the right is or. That single change gives the digital receipt a different job."
+scene = "trees-full"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rtop", phrase = "top word on the right" }]
+
+[[lines]]
+id = "v04-grouping-05"
+section = "grouping"
+show = "The label and paper receipt form one branch together. The digital branch stands on its own, all the way up to the top."
+scene = "trees-full"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rpair", phrase = "label and paper" }, { id = "focus-2", target = "rdigital", phrase = "digital branch" }]
+
+[[lines]]
+id = "v04-grouping-06"
+section = "grouping"
+show = "With a label and a digital receipt listed, both readings pass. These are the two verdicts from the playground for that note."
+scene = "trees-full"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "lbadge", phrase = "both readings pass" }, { id = "focus-2", target = "rbadge", phrase = "both readings pass" }]
+
+[[lines]]
+id = "v04-grouping-07"
+section = "grouping"
+show = "In the full claim, the ampersand joins the shipping label to the pair of receipt claims inside the parentheses."
+scene = "full-kr"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "amp", phrase = "ampersand" }]
+
+[[lines]]
+id = "v04-grouping-08"
+section = "grouping"
+show = "There are two closing parentheses at the end. The first closes the last membership claim. The second closes the choice between receipts."
+scene = "full-kr"
+source = "notes.md#v04-grouping"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "closers", phrase = "two closing parentheses" }, { id = "focus-2", target = "inner", phrase = "The first closes" }, { id = "focus-3", target = "outer", phrase = "The second closes" }]
+
+[[lines]]
+id = "v04-missing-01"
+section = "missing"
+show = "A second dispatch note lists only the digital receipt. The missing entry that matters to the clerk is the shipping label."
+scene = "trees-only"
+source = "notes.md#v04-missing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "note", phrase = "only the digital receipt" }]
+
+[[lines]]
+id = "v04-missing-02"
+section = "missing"
+show = "The receipt branch succeeds on the left. Its parent still requires the separate label branch, and the note has nothing to supply there."
+scene = "trees-only"
+source = "notes.md#v04-missing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "lchoice", phrase = "receipt branch succeeds" }]
+
+[[lines]]
+id = "v04-missing-03"
+section = "missing"
+show = "The playground returns false for the checklist. The clerk keeps the paperwork open until the label is on the note."
+scene = "trees-only"
+source = "notes.md#v04-missing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "lbadge", phrase = "false for the checklist" }]
+
+[[lines]]
+id = "v04-missing-04"
+section = "missing"
+show = "On the right, the digital branch goes straight to or. Once that branch succeeds, the pair on the other side can fail."
+scene = "trees-only"
+source = "notes.md#v04-missing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rdigital", phrase = "digital branch" }]
+
+[[lines]]
+id = "v04-missing-05"
+section = "missing"
+show = "The playground returns true for this reading. It has evaluated the parentheses exactly as written, even though the shop requires a label."
+scene = "trees-only"
+source = "notes.md#v04-missing"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rbadge", phrase = "true for this reading" }]
+
+[[lines]]
+id = "v04-rows-01"
+section = "rows"
+show = "A truth table lays out the possible entries. Each row describes one note, and the last two columns show what the readings say about it."
+scene = "table"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "headers", phrase = "truth table" }]
+
+[[lines]]
+id = "v04-rows-02"
+section = "rows"
+show = "These four rows cover the notes without a label. The checklist fails on every row because it always requires that entry."
+scene = "table"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "empty", phrase = "without a label" }]
+
+[[lines]]
+id = "v04-rows-03"
+section = "rows"
+show = "With no digital receipt either, the other reading fails too. A paper receipt alone still needs a label on its branch."
+scene = "table"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "off", phrase = "no digital receipt" }]
+
+[[lines]]
+id = "v04-rows-04"
+section = "rows"
+show = "Where a digital receipt is listed, the other reading passes. That happens once with paper absent and once with paper present."
+scene = "table"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "differ", phrase = "digital receipt is listed" }]
+
+[[lines]]
+id = "v04-rows-05"
+section = "rows"
+show = "Those two rows are the only disagreements out of eight. When a label is present, either reading just needs at least one receipt."
+scene = "table"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "count", phrase = "two rows" }]
+
+[[lines]]
+id = "v04-rows-06"
+section = "rows"
+show = "Without parentheses, Nibli groups and more tightly than or. It pairs the label with the paper receipt before considering the digital entry."
+scene = "precedence"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "and", phrase = "Without parentheses" }]
+
+[[lines]]
+id = "v04-rows-07"
+section = "rows"
+show = "Writing the parentheses around the receipts makes the intended requirement visible, even to someone who has never seen that ordering rule."
+scene = "precedence"
+source = "notes.md#v04-rows"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "correct", phrase = "parentheses around the receipts" }]
+
+[[lines]]
+id = "v04-operators-01"
+section = "operators"
+show = "Sometimes a clerk really does mean exactly one receipt. The little caret spells exclusive or. A second receipt changes the answer."
+scene = "operators"
+source = "notes.md#v04-operators"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "xor", phrase = "exactly one" }]
+
+[[lines]]
+id = "v04-operators-02"
+section = "operators"
+show = "With just the digital receipt, exclusive or is true. With both receipts listed, exclusive or turns false. Inclusive or stays true in both cases."
+scene = "operators"
+source = "notes.md#v04-operators"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "xor-one", phrase = "just the digital receipt" }, { id = "focus-2", target = "xor-two", phrase = "both receipts listed" }]
+
+[[lines]]
+id = "v04-operators-03"
+section = "operators"
+show = "The last column reads if and only if. It compares the answers to the two receipt claims. They have to agree."
+scene = "operators"
+source = "notes.md#v04-operators"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "iff", phrase = "if and only if" }]
+
+[[lines]]
+id = "v04-operators-04"
+section = "operators"
+show = "When both receipts are listed, the answers agree. They also agree if both entries are absent. A single receipt makes them different."
+scene = "operators"
+source = "notes.md#v04-operators"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "iff-both", phrase = "both receipts are listed" }, { id = "focus-2", target = "iff-none", phrase = "both entries are absent" }]
+
+[[lines]]
+id = "v04-absence-01"
+section = "absence"
+show = "The wavy mark before the paper receipt claim means not. It applies to that one claim about this note."
+scene = "absence"
+source = "notes.md#v04-absence"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tilde", phrase = "wavy mark" }]
+
+[[lines]]
+id = "v04-absence-02"
+section = "absence"
+show = "The verdict is true. The inner search for a paper receipt comes back false, so the negated claim succeeds on this note."
+scene = "absence"
+source = "notes.md#v04-absence"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "badge", phrase = "verdict is true" }]
+
+[[lines]]
+id = "v04-absence-03"
+section = "absence"
+show = "The playground calls this the closed-world assumption. The answer depends on the records available when the clerk runs the check."
+scene = "absence"
+source = "notes.md#v04-absence"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "closed", phrase = "closed-world assumption" }]
+
+[[lines]]
+id = "v04-absence-04"
+section = "absence"
+show = "A paper receipt might still be on the counter. To establish that someone checked the counter and found none, the clerk would need a record of that check."
+scene = "absence"
+source = "notes.md#v04-absence"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "paper", phrase = "paper receipt might" }]
+
+[[lines]]
+id = "v04-premise-01"
+section = "premise"
+show = "Suppose the clerk hears only that a receipt exists, paper or digital, and enters that alternative as a premise in a fresh knowledge base."
+scene = "refusal"
+source = "notes.md#v04-premise"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "input", phrase = "paper or digital" }]
+
+[[lines]]
+id = "v04-premise-02"
+section = "premise"
+show = "The playground calls this a bare disjunction. It refuses to store the alternative because neither individual receipt was established."
+scene = "refusal"
+source = "notes.md#v04-premise"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "refused", phrase = "bare disjunction" }]
+
+[[lines]]
+id = "v04-premise-03"
+section = "premise"
+show = "The status shows zero assertions. A truth table tells us when a claim would pass. The engine also has a rule about what it can store."
+scene = "refusal"
+source = "notes.md#v04-premise"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "zero", phrase = "zero assertions" }]
+
+[[lines]]
+id = "v04-premise-04"
+section = "premise"
+show = "The clerk can see the digital copy in the email record. That gives the clerk a specific entry to put on the note."
+scene = "repair"
+source = "notes.md#v04-premise"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "fact", phrase = "digital copy" }]
+
+[[lines]]
+id = "v04-premise-05"
+section = "premise"
+show = "Evaluating the alternative now returns true. The recorded digital receipt supports it, and the paper receipt can remain unconfirmed."
+scene = "repair"
+source = "notes.md#v04-premise"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "verdict", phrase = "Evaluating the alternative" }]
+
+[[lines]]
+id = "v04-pickup-01"
+section = "pickup"
+show = "The same shop sends pickup notices by text or by email. Either way, the clerk needs the shelf number so staff can find the parcel."
+scene = "pickup"
+source = "notes.md#v04-pickup"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "options", phrase = "text or by email" }]
+
+[[lines]]
+id = "v04-pickup-02"
+section = "pickup"
+show = "Put the shelf number after the choice, joined by and. The parentheses now come first, while the mandatory entry comes last."
+scene = "pickup"
+source = "notes.md#v04-pickup"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "shelf", phrase = "shelf number after the choice" }]
+
+[[lines]]
+id = "v04-pickup-03"
+section = "pickup"
+show = "The text entry alone would pass a reading that paired the shelf number only with email. The intended checklist still calls for a shelf."
+scene = "pickup"
+source = "notes.md#v04-pickup"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "wrong", phrase = "text entry alone" }]
+
+[[lines]]
+id = "v04-pickup-04"
+section = "pickup"
+show = "Add the shelf number to that text notice, and the intended claim passes. It would pass for an email with a shelf number too."
+scene = "pickup-complete"
+source = "notes.md#v04-pickup"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "badge", phrase = "Add the shelf number" }]
+
+[[lines]]
+id = "v04-pickup-05"
+section = "pickup"
+show = "The clerk decides which entries belong together. The parentheses carry that decision into the claim the engine evaluates."
+scene = "pickup-complete"
+source = "notes.md#v04-pickup"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "group", phrase = "which entries belong together" }]
+
+[[lines]]
+id = "v04-pickup-06"
+section = "pickup"
+show = "Next we'll look at what follows from a set of records, and how one possible counterexample can settle the issue."
+scene = "pickup-complete"
+source = "notes.md#v04-pickup"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "next", phrase = "what follows" }]
+
+[[lines]]
+id = "v04-short-story-01"
+section = "short-story"
+show = "A digital receipt is the only entry on a parcel shop's dispatch note. The clerk still needs a shipping label to close the paperwork."
+scene = "short-note"
+source = "notes.md#v04-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "digital", phrase = "digital receipt" }]
+
+[[lines]]
+id = "v04-short-story-02"
+section = "short-story"
+show = "The receipt can be paper or digital. Those are the two alternatives the shop accepts, and either one can go alongside the label."
+scene = "short-note"
+source = "notes.md#v04-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "choice", phrase = "paper or digital" }]
+
+[[lines]]
+id = "v04-short-story-03"
+section = "short-story"
+show = "The first reading puts the label and the paper receipt together, then says or digital. A digital receipt can take that last branch all by itself."
+scene = "short-compare"
+source = "notes.md#v04-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "wrong", phrase = "first reading" }, { id = "focus-2", target = "outside", phrase = "last branch" }]
+
+[[lines]]
+id = "v04-short-story-04"
+section = "short-story"
+show = "That reading passes with the label missing. The clerk moves the parentheses to put just the two receipts together."
+scene = "short-compare"
+source = "notes.md#v04-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "wpass", phrase = "reading passes" }, { id = "focus-2", target = "right", phrase = "two receipts together" }]
+
+[[lines]]
+id = "v04-short-story-05"
+section = "short-story"
+show = "The second reading requires a shipping label and either receipt. The digital entry settles the receipt part of the checklist."
+scene = "short-compare"
+source = "notes.md#v04-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "required", phrase = "shipping label" }, { id = "focus-2", target = "right", phrase = "receipt part" }]
+
+[[lines]]
+id = "v04-short-story-06"
+section = "short-story"
+show = "The missing label still makes the whole claim false. Now the check keeps this parcel's paperwork open until its label is listed."
+scene = "short-compare"
+source = "notes.md#v04-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "rfail", phrase = "whole claim false" }]
+
+[scenes.counter]
+kind = "image"
+url = "build/cards/counter.svg"
+scale = 3
+
+[scenes.counter.targets.parcel]
+element = "parcel"
+continuity = "counter-parcel"
+
+[scenes.counter.targets.note]
+element = "note"
+continuity = "counter-note"
+
+[scenes.counter.targets.label]
+element = "label"
+continuity = "counter-label"
+
+[scenes.counter.targets.digital]
+element = "digital"
+continuity = "counter-digital"
+
+[scenes.policy]
+kind = "image"
+url = "build/cards/policy.svg"
+scale = 3
+
+[scenes.policy.targets.label]
+element = "label"
+continuity = "policy-label"
+
+[scenes.policy.targets.choice]
+element = "choice"
+continuity = "policy-choice"
+
+[scenes.policy.targets.goal]
+element = "goal"
+continuity = "policy-goal"
+
+[scenes.entries]
+kind = "image"
+url = "build/cards/entries.svg"
+scale = 3
+
+[scenes.entries.targets.rawlabel]
+element = "image-entry-lines"
+capture = { receipt = "build/playground/inclusive.targets.json", target = "kb-text/ShippingLabel/1" }
+continuity = "entries-rawlabel"
+
+[scenes.entries.targets.rawdigital]
+element = "image-entry-lines"
+capture = { receipt = "build/playground/inclusive.targets.json", target = "kb-text/DigitalReceipt/1" }
+continuity = "entries-rawdigital"
+
+[scenes.syntax]
+kind = "image"
+url = "build/cards/syntax.svg"
+scale = 3
+
+[scenes.syntax.targets.pred]
+element = "p"
+continuity = "syntax-pred"
+
+[scenes.syntax.targets.first]
+element = "a"
+continuity = "syntax-first"
+
+[scenes.syntax.targets.second]
+element = "s"
+continuity = "syntax-second"
+
+[scenes.syntax.targets.read]
+element = "read"
+continuity = "syntax-read"
+
+[scenes.or-claim]
+kind = "image"
+url = "build/cards/or-claim.svg"
+scale = 3
+
+[scenes.or-claim.targets.left]
+element = "left"
+continuity = "or-claim-left"
+
+[scenes.or-claim.targets.right]
+element = "right"
+continuity = "or-claim-right"
+
+[scenes.or-claim.targets.bar]
+element = "bar"
+continuity = "or-claim-bar"
+
+[scenes.or-claim.targets.verdict]
+element = "image-verdict"
+capture = { receipt = "build/playground/inclusive.targets.json", target = "result-verdict" }
+continuity = "or-claim-verdict"
+
+[scenes.or-both]
+kind = "image"
+url = "build/cards/or-both.svg"
+scale = 3
+
+[scenes.or-both.targets.both]
+element = "listed"
+continuity = "or-both-both"
+
+[scenes.full-kr]
+kind = "image"
+url = "build/cards/full-kr.svg"
+scale = 3
+
+[scenes.full-kr.targets.amp]
+element = "amp"
+continuity = "full-kr-amp"
+
+[scenes.full-kr.targets.closers]
+elements = ["member-close", "group-close"]
+continuity = "full-kr-closers"
+
+[scenes.full-kr.targets.inner]
+element = "member-close"
+continuity = "full-kr-inner"
+
+[scenes.full-kr.targets.outer]
+element = "group-close"
+continuity = "full-kr-outer"
+
+[scenes.trees-full]
+kind = "image"
+url = "build/cards/trees-full.svg"
+scale = 3
+
+[scenes.trees-full.targets.ltop]
+element = "l-root"
+continuity = "trees-full-ltop"
+
+[scenes.trees-full.targets.rtop]
+element = "r-root"
+continuity = "trees-full-rtop"
+
+[scenes.trees-full.targets.llabel]
+element = "l-a"
+continuity = "trees-full-llabel"
+
+[scenes.trees-full.targets.lchoice]
+element = "l-sub"
+continuity = "trees-full-lchoice"
+
+[scenes.trees-full.targets.rdigital]
+element = "r-c"
+continuity = "trees-full-rdigital"
+
+[scenes.trees-full.targets.rpair]
+element = "r-sub"
+continuity = "trees-full-rpair"
+
+[scenes.trees-full.targets.lparen]
+element = "l-group"
+continuity = "trees-full-lparen"
+
+[scenes.trees-full.targets.lbadge]
+element = "image-lbadge"
+capture = { receipt = "build/playground/both-intended.targets.json", target = "result-verdict" }
+continuity = "trees-full-lbadge"
+
+[scenes.trees-full.targets.rbadge]
+element = "image-rbadge"
+capture = { receipt = "build/playground/both-other.targets.json", target = "result-verdict" }
+continuity = "trees-full-rbadge"
+
+[scenes.trees-only]
+kind = "image"
+url = "build/cards/trees-only.svg"
+scale = 3
+
+[scenes.trees-only.targets.note]
+element = "note"
+continuity = "trees-only-note"
+
+[scenes.trees-only.targets.lchoice]
+element = "l-sub"
+continuity = "trees-only-lchoice"
+
+[scenes.trees-only.targets.rdigital]
+element = "r-c"
+continuity = "trees-only-rdigital"
+
+[scenes.trees-only.targets.lbadge]
+element = "image-lbadge"
+capture = { receipt = "build/playground/digital-intended.targets.json", target = "result-verdict" }
+continuity = "trees-only-lbadge"
+
+[scenes.trees-only.targets.rbadge]
+element = "image-rbadge"
+capture = { receipt = "build/playground/digital-other.targets.json", target = "result-verdict" }
+continuity = "trees-only-rbadge"
+
+[scenes.table]
+kind = "image"
+url = "build/cards/table.svg"
+scale = 3
+
+[scenes.table.targets.headers]
+elements = ["h2", "h3"]
+continuity = "table-headers"
+
+[scenes.table.targets.empty]
+element = "empty"
+continuity = "table-empty"
+
+[scenes.table.targets.off]
+elements = ["d0", "d2"]
+continuity = "table-off"
+
+[scenes.table.targets.differ]
+elements = ["d1", "d3"]
+continuity = "table-differ"
+
+[scenes.table.targets.count]
+elements = ["res1", "res3"]
+continuity = "table-count"
+
+[scenes.precedence]
+kind = "image"
+url = "build/cards/precedence.svg"
+scale = 3
+
+[scenes.precedence.targets.and]
+element = "and"
+continuity = "precedence-and"
+
+[scenes.precedence.targets.correct]
+element = "correct"
+continuity = "precedence-correct"
+
+[scenes.operators]
+kind = "image"
+url = "build/cards/operators.svg"
+scale = 3
+
+[scenes.operators.targets.xor]
+element = "op1"
+continuity = "operators-xor"
+
+[scenes.operators.targets.xor-one]
+element = "v1-1"
+continuity = "operators-xor-one"
+
+[scenes.operators.targets.xor-two]
+element = "v3-1"
+continuity = "operators-xor-two"
+
+[scenes.operators.targets.iff]
+elements = ["h3", "op2"]
+continuity = "operators-iff"
+
+[scenes.operators.targets.iff-both]
+element = "v3-2"
+continuity = "operators-iff-both"
+
+[scenes.operators.targets.iff-none]
+element = "v0-2"
+continuity = "operators-iff-none"
+
+[scenes.absence]
+kind = "image"
+url = "build/cards/absence.svg"
+scale = 3
+
+[scenes.absence.targets.tilde]
+element = "tilde"
+continuity = "absence-tilde"
+
+[scenes.absence.targets.paper]
+element = "object"
+continuity = "absence-paper"
+
+[scenes.absence.targets.badge]
+element = "image-badge"
+capture = { receipt = "build/playground/absent.targets.json", target = "result-verdict" }
+continuity = "absence-badge"
+
+[scenes.absence.targets.closed]
+element = "image-why"
+capture = { receipt = "build/playground/absent.targets.json", target = "why/closed-world assumption/1" }
+continuity = "absence-closed"
+
+[scenes.refusal]
+kind = "image"
+url = "build/cards/refusal.svg"
+scale = 3
+
+[scenes.refusal.targets.input]
+elements = ["inp-left", "inp-right"]
+continuity = "refusal-input"
+
+[scenes.refusal.targets.refused]
+element = "image-error"
+capture = { receipt = "build/playground/refusal.targets.json", target = "error/bare disjunction/1" }
+continuity = "refusal-refused"
+
+[scenes.refusal.targets.zero]
+element = "image-status"
+capture = { receipt = "build/playground/refusal.targets.json", target = "status/0 asserted, 1 error/1" }
+continuity = "refusal-zero"
+
+[scenes.repair]
+kind = "image"
+url = "build/cards/repair.svg"
+scale = 3
+
+[scenes.repair.targets.fact]
+element = "image-fact"
+capture = { receipt = "build/playground/repair.targets.json", target = "kb-text/DigitalReceipt/1" }
+continuity = "repair-fact"
+
+[scenes.repair.targets.verdict]
+element = "image-verdict"
+capture = { receipt = "build/playground/repair.targets.json", target = "result-verdict" }
+continuity = "repair-verdict"
+
+[scenes.pickup]
+kind = "image"
+url = "build/cards/pickup.svg"
+scale = 3
+
+[scenes.pickup.targets.options]
+element = "options"
+continuity = "pickup-options"
+
+[scenes.pickup.targets.shelf]
+element = "shelf"
+continuity = "pickup-shelf"
+
+[scenes.pickup.targets.wrong]
+element = "wrong"
+continuity = "pickup-wrong"
+
+[scenes.pickup-complete]
+kind = "image"
+url = "build/cards/pickup-complete.svg"
+scale = 3
+
+[scenes.pickup-complete.targets.group]
+element = "options"
+continuity = "pickup-complete-group"
+
+[scenes.pickup-complete.targets.next]
+element = "next"
+continuity = "pickup-complete-next"
+
+[scenes.pickup-complete.targets.badge]
+element = "image-badge"
+capture = { receipt = "build/playground/pickup-complete.targets.json", target = "result-verdict" }
+continuity = "pickup-complete-badge"
+
+[scenes.short-note]
+kind = "image"
+url = "build/cards/short-note.svg"
+scale = 3
+
+[scenes.short-note.targets.digital]
+element = "digital"
+continuity = "short-note-digital"
+
+[scenes.short-note.targets.choice]
+element = "choice"
+continuity = "short-note-choice"
+
+[scenes.short-compare]
+kind = "image"
+url = "build/cards/short-compare.svg"
+scale = 3
+
+[scenes.short-compare.targets.wpass]
+element = "image-wpass"
+capture = { receipt = "build/playground/digital-other.targets.json", target = "result-verdict" }
+continuity = "short-compare-wpass"
+
+[scenes.short-compare.targets.wrong]
+element = "wrong"
+continuity = "short-compare-wrong"
+
+[scenes.short-compare.targets.rfail]
+element = "image-rfail"
+capture = { receipt = "build/playground/digital-intended.targets.json", target = "result-verdict" }
+continuity = "short-compare-rfail"
+
+[scenes.short-compare.targets.right]
+element = "right"
+continuity = "short-compare-right"
+
+[scenes.short-compare.targets.outside]
+element = "outside"
+continuity = "short-compare-outside"
+
+[scenes.short-compare.targets.required]
+element = "required"
+continuity = "short-compare-required"

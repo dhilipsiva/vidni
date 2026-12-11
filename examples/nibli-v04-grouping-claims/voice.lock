@@ -1,0 +1,239 @@
+# Written by `vidni speak` and `vidni draft`: the seed each line's draft take was kept at.
+# Commit it, so that a redraft gives the same audio. To hear another take of
+# a line, give it another seed (docs/spec.md, The draft voice).
+
+[lines.v04-absence-01]
+key = "78d6472a899f54b7"
+seed = 1183551701
+
+[lines.v04-absence-02]
+key = "7cf5f9cde330a414"
+seed = 1581710495
+
+[lines.v04-absence-03]
+key = "c134cab2cea0da9e"
+seed = 540129534
+
+[lines.v04-absence-04]
+key = "df57df7990ba9b77"
+seed = 837888894
+
+[lines.v04-dispatch-01]
+key = "33ca4debaa1e80fb"
+seed = 1882926821
+
+[lines.v04-dispatch-02]
+key = "19cd7a873330ef4e"
+seed = 87648946
+
+[lines.v04-dispatch-03]
+key = "af291c50c9fc82ca"
+seed = 312259276
+
+[lines.v04-dispatch-04]
+key = "ea06a18548225984"
+seed = 223153128
+
+[lines.v04-dispatch-05]
+key = "097d9babbce1f57a"
+seed = 1403704714
+
+[lines.v04-dispatch-06]
+key = "b6be94ed2bf68204"
+seed = 1037547849
+
+[lines.v04-entries-01]
+key = "e57ae21443f65242"
+seed = 1710602072
+
+[lines.v04-entries-02]
+key = "c49cb4dd4020ecfd"
+seed = 654363847
+
+[lines.v04-entries-03]
+key = "7f8039a1cfb09e6d"
+seed = 1030790613
+
+[lines.v04-entries-04]
+key = "46869e828558f51b"
+seed = 1072355543
+
+[lines.v04-entries-05]
+key = "bd12e59e13f8a00b"
+seed = 1768533237
+
+[lines.v04-entries-06]
+key = "ede3586e5a8065e4"
+seed = 592680979
+
+[lines.v04-entries-07]
+key = "a038d9bd70a4732f"
+seed = 666654626
+
+[lines.v04-entries-08]
+key = "abbdbb36f27858d9"
+seed = 1141919445
+
+[lines.v04-grouping-01]
+key = "56ffe023378f91c8"
+seed = 2053382693
+
+[lines.v04-grouping-02]
+key = "5ccbc2ac140a5d7e"
+seed = 1856263723
+
+[lines.v04-grouping-03]
+key = "58f53f20371c9bc9"
+seed = 951024009
+
+[lines.v04-grouping-04]
+key = "46c54c272820f63c"
+seed = 448902708
+
+[lines.v04-grouping-05]
+key = "3c65c738820ea32b"
+seed = 977811762
+
+[lines.v04-grouping-06]
+key = "f2bb8beffd204f1c"
+seed = 1381639854
+
+[lines.v04-grouping-07]
+key = "a5a6704299cee5d3"
+seed = 519857168
+
+[lines.v04-grouping-08]
+key = "87b9b4f9a855c3f9"
+seed = 1941369561
+
+[lines.v04-missing-01]
+key = "8bf2cddebe1bc449"
+seed = 1579168904
+
+[lines.v04-missing-02]
+key = "6d18acfaa48e026a"
+seed = 1711423401
+
+[lines.v04-missing-03]
+key = "7128dfd40fb359f4"
+seed = 1590181868
+
+[lines.v04-missing-04]
+key = "434552f345dadd9c"
+seed = 820369998
+
+[lines.v04-missing-05]
+key = "62adc87329405698"
+seed = 1007613163
+
+[lines.v04-operators-01]
+key = "3f95e0e2de5238e7"
+seed = 1751725399
+
+[lines.v04-operators-02]
+key = "023bd3c3911c28c4"
+seed = 782700129
+
+[lines.v04-operators-03]
+key = "46c2846f2f8b9b64"
+seed = 602749397
+
+[lines.v04-operators-04]
+key = "c94869d4cccf6cb6"
+seed = 1037567680
+
+[lines.v04-pickup-01]
+key = "16db20e5039386cc"
+seed = 594182735
+
+[lines.v04-pickup-02]
+key = "3e33b52ef0e39fb1"
+seed = 999940781
+
+[lines.v04-pickup-03]
+key = "faf01f3400ee5e32"
+seed = 1841126798
+
+[lines.v04-pickup-04]
+key = "2c87e864fa7d9f95"
+seed = 979435383
+
+[lines.v04-pickup-05]
+key = "ff61c23faa72fa0c"
+seed = 220128801
+
+[lines.v04-pickup-06]
+key = "0ba6f5a8a1ef5d91"
+seed = 23799008
+
+[lines.v04-premise-01]
+key = "69a026655295b35a"
+seed = 157245533
+
+[lines.v04-premise-02]
+key = "97ae0356675d2658"
+seed = 651381626
+
+[lines.v04-premise-03]
+key = "cf9f3bd57a8d6c99"
+seed = 366332631
+
+[lines.v04-premise-04]
+key = "15a112db4fad6f50"
+seed = 138037909
+
+[lines.v04-premise-05]
+key = "a5b5bf644517f249"
+seed = 581642123
+
+[lines.v04-rows-01]
+key = "7662fa5654bfd982"
+seed = 1790126110
+
+[lines.v04-rows-02]
+key = "706363b80dc3c65a"
+seed = 1832933082
+
+[lines.v04-rows-03]
+key = "9fd67324e0b2546e"
+seed = 978978579
+
+[lines.v04-rows-04]
+key = "8f542f9c93289b71"
+seed = 2136986723
+
+[lines.v04-rows-05]
+key = "a5f0636a49888f3b"
+seed = 1816930087
+
+[lines.v04-rows-06]
+key = "8d63dee437587639"
+seed = 99577787
+
+[lines.v04-rows-07]
+key = "147ba42c721b5dd1"
+seed = 590114532
+
+[lines.v04-short-story-01]
+key = "d6adcc0599b5985c"
+seed = 1113829042
+
+[lines.v04-short-story-02]
+key = "c8e92482d5546d78"
+seed = 482992214
+
+[lines.v04-short-story-03]
+key = "65520eee6ec192aa"
+seed = 2128830655
+
+[lines.v04-short-story-04]
+key = "2b9567f61863cebf"
+seed = 263684539
+
+[lines.v04-short-story-05]
+key = "cf22955c74ff59e3"
+seed = 550093864
+
+[lines.v04-short-story-06]
+key = "878e744471a36ac8"
+seed = 930071507

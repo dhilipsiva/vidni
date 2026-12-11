@@ -1,0 +1,953 @@
+#:schema https://raw.githubusercontent.com/dhilipsiva/vidni/main/docs/vidni.schema.json
+schema = 1
+
+[meta]
+title = "What the Shelf Notes Prove"
+subtitle = "Reasoning from First Principles"
+language = "en"
+strict = true
+default_scene = "shelf"
+
+[voice]
+draft = "piper:en_US-joe-medium"
+length_scale = 1.04
+respell = [{ text = "Nibli", say = "Nibbly" }]
+heard_as = [{ heard = "nibbly", means = "nibli" }]
+
+[timing]
+lead_in = 0.6
+line_gap = 0.32
+section_gap = 0.65
+tail = 1.2
+
+[emphasis]
+min_duration = 3.0
+
+[style]
+theme = "../themes/quine"
+
+[lint]
+banned = ['pause and', 'predict what', 'UNDETERMINED']
+
+[[cuts]]
+id = "long"
+aspect = "16:9"
+captions = "both"
+platforms = ["youtube"]
+
+[[cuts]]
+id = "short"
+aspect = "9:16"
+captions = "burned"
+platforms = ["youtube-shorts"]
+
+[music]
+track = "none"
+
+[publish]
+description = "Two notes and a household rule point to a spare light bulb. A second possible shelf shows what those premises leave open. The Nibli playground evaluates the same claims before and after one new note."
+tags = ["entailment", "neuro-symbolic reasoning", "Nibli KR", "counterexamples"]
+
+[publish.titles]
+youtube = "What the Shelf Notes Prove | Neuro-Symbolic Lesson 7"
+youtube-shorts = "The Box Without a Red Tag | Neuro-Symbolic Lesson 7"
+
+[sections.shelf]
+label = ""
+chapter = "Two notes on a shelf"
+
+[sections.worlds]
+label = ""
+chapter = "Two ways the shelf could be"
+
+[sections.exception]
+label = ""
+chapter = "One counterexample"
+
+[sections.reasoner]
+label = ""
+chapter = "What a proof promises"
+
+[sections.encoding]
+label = ""
+chapter = "The shelf in Nibli"
+
+[sections.closed]
+label = ""
+chapter = "The world the engine uses"
+
+[sections.extra]
+label = ""
+chapter = "One new note"
+
+[sections.stamp]
+label = ""
+chapter = "A date stamp in a library book"
+
+[sections.short-story]
+label = "Neuro-Symbolic Lesson 7"
+chapter = ""
+
+[[lines]]
+id = "l01-shelf-01"
+section = "shelf"
+show = "Maya needs a spare light bulb for the hallway lamp. Above the tool drawer are three closed boxes and a card left by the person who packed them."
+scene = "shelf"
+source = "notes.md#l01-shelf"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "lamp", phrase = "spare light bulb" }]
+
+[[lines]]
+id = "l01-shelf-02"
+section = "shelf"
+show = "The first note says box one has a red tag. The second says box two holds a spare bulb."
+scene = "shelf"
+source = "notes.md#l01-shelf"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tag", phrase = "box one has a red tag" }, { id = "focus-2", target = "spare", phrase = "box two holds a spare bulb" }]
+
+[[lines]]
+id = "l01-shelf-03"
+section = "shelf"
+show = "The card also gives the household rule. Every box with a red tag holds a spare bulb. The family put those tags on to help people find a replacement."
+scene = "shelf"
+source = "notes.md#l01-shelf"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "rule", phrase = "Every box with a red tag" }]
+
+[[lines]]
+id = "l01-shelf-04"
+section = "shelf"
+show = "Now box one has the tag named in the rule. Following the rule from that tag gives Maya a second place to look. There should be a spare inside."
+scene = "forward"
+source = "notes.md#l01-shelf"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "start", phrase = "box one has the tag" }, { id = "focus-2", target = "end", phrase = "spare inside" }]
+
+[[lines]]
+id = "l01-shelf-05"
+section = "shelf"
+show = "These starting statements are the premises. Just as with the parcel shop's rule, a box that meets the condition gets the conclusion."
+scene = "forward"
+source = "notes.md#l01-shelf"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "givens", phrase = "starting statements" }]
+
+[[lines]]
+id = "l01-shelf-06"
+section = "shelf"
+show = "It's tempting to add that box two has a red tag. After all, the second note already says there's a bulb inside. That step goes the other way."
+scene = "forward"
+source = "notes.md#l01-shelf"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tempt", phrase = "box two has a red tag" }]
+
+[[lines]]
+id = "l01-worlds-01"
+section = "worlds"
+show = "These two tables show ways the shelf could be arranged. World A is on the left. World B is on the right. Each describes all three boxes."
+scene = "worlds"
+source = "notes.md#l01-worlds"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "ahead", phrase = "World A" }, { id = "focus-2", target = "bhead", phrase = "World B" }]
+
+[[lines]]
+id = "l01-worlds-02"
+section = "worlds"
+show = "Each row tells us whether that box has a red tag and whether it holds a spare bulb. True means yes. False means no."
+scene = "worlds"
+source = "notes.md#l01-worlds"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "heads", phrase = "red tag" }, { id = "focus-2", target = "bulbs", phrase = "spare bulb" }]
+
+[[lines]]
+id = "l01-worlds-03"
+section = "worlds"
+show = "In both tables, box one has a tag, as the first note says. In both, box one holds a spare, as the rule requires."
+scene = "worlds"
+source = "notes.md#l01-worlds"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "one-tags", phrase = "box one has a tag" }, { id = "focus-2", target = "one-spares", phrase = "box one holds a spare" }]
+
+[[lines]]
+id = "l01-worlds-04"
+section = "worlds"
+show = "Both tables also say box two contains a bulb. They agree on every premise. For this shelf, a world means one complete way of filling in those cells."
+scene = "worlds"
+source = "notes.md#l01-worlds"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "two-spares", phrase = "box two contains a bulb" }]
+
+[[lines]]
+id = "l01-worlds-05"
+section = "worlds"
+show = "If box one had its tag but was empty, that shelf would break the household rule. We'd have to cross it off the list of possible worlds."
+scene = "universal"
+source = "notes.md#l01-worlds"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "required", phrase = "box one had its tag" }, { id = "focus-2", target = "breach", phrase = "empty" }]
+
+[[lines]]
+id = "l01-worlds-06"
+section = "worlds"
+show = "Box one holds a spare in every world that fits the premises. When a claim survives every way of keeping the premises true, we say the premises entail it. That's entailment."
+scene = "universal"
+source = "notes.md#l01-worlds"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "every", phrase = "every world that fits the premises" }]
+
+[[lines]]
+id = "l01-exception-01"
+section = "exception"
+show = "The second box gets two different tag entries. There's a bulb in both versions of the shelf, exactly as the note says."
+scene = "compare"
+source = "notes.md#l01-exception"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "both", phrase = "two different tag entries" }, { id = "focus-2", target = "spares", phrase = "bulb in both" }]
+
+[[lines]]
+id = "l01-exception-02"
+section = "exception"
+show = "In world A, box two has a red tag. In world B, someone tucked a bulb into a plain box. The household never promised to tag every spare."
+scene = "compare"
+source = "notes.md#l01-exception"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "yes", phrase = "In world A" }, { id = "focus-2", target = "no", phrase = "In world B" }]
+
+[[lines]]
+id = "l01-exception-03"
+section = "exception"
+show = "World B gives us one counterexample. Every premise holds there, and the claim that box two has a red tag fails. That settles whether the claim follows."
+scene = "compare"
+source = "notes.md#l01-exception"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "no", phrase = "one counterexample" }]
+
+[[lines]]
+id = "l01-exception-04"
+section = "exception"
+show = "A tag on box two is still possible. World A shows that. To establish the tag from these premises, Maya would need it to appear in every allowed world."
+scene = "compare"
+source = "notes.md#l01-exception"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "yes", phrase = "still possible" }]
+
+[[lines]]
+id = "l01-reasoner-01"
+section = "reasoner"
+show = "A sound reasoner earns each conclusion it draws. With these premises and the ordinary reading of the rule, it can derive the spare in box one. Guessing a tag on box two would break that promise."
+scene = "assurance"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "sound", phrase = "sound reasoner" }]
+
+[[lines]]
+id = "l01-reasoner-02"
+section = "reasoner"
+show = "A complete reasoner can reach every conclusion that follows within the kind of problem it promises to handle. Soundness and completeness describe two different promises."
+scene = "assurance"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "complete", phrase = "complete reasoner" }]
+
+[[lines]]
+id = "l01-reasoner-03"
+section = "reasoner"
+show = "Imagine a helper who only repeated the written notes. Each statement the helper repeated would follow, yet the helper would miss the spare in box one. Sound reasoning can leave things out."
+scene = "assurance"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "skip", phrase = "only repeated the written notes" }]
+
+[[lines]]
+id = "l01-reasoner-04"
+section = "reasoner"
+show = "Nibli puts a limit on how far it searches. For rules that never loop back on themselves, its search can find a proof within that limit. Our shelf needs just one rule step."
+scene = "assurance"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "bound", phrase = "limit on how far it searches" }]
+
+[[lines]]
+id = "l01-reasoner-05"
+section = "reasoner"
+show = "A true result gives Maya a proof of the claim under the assumptions in use. The person at the shelf still has a different job."
+scene = "shelf-check"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "proof", phrase = "proof of the claim" }]
+
+[[lines]]
+id = "l01-reasoner-06"
+section = "reasoner"
+show = "They can check whether the note names the right box and whether someone took the last bulb yesterday. A rule can be applied correctly to an old note."
+scene = "shelf-check"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "accuracy", phrase = "right box" }, { id = "focus-2", target = "fresh", phrase = "last bulb" }]
+
+[[lines]]
+id = "l01-reasoner-07"
+section = "reasoner"
+show = "They can also check whether a note went missing, and whether the rule entered in the computer says the same thing as the card. Each of those checks needs evidence outside the proof."
+scene = "shelf-check"
+source = "notes.md#l01-reasoner"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "missing", phrase = "note went missing" }, { id = "focus-2", target = "translation", phrase = "same thing as the card" }]
+
+[[lines]]
+id = "l01-encoding-01"
+section = "encoding"
+show = "The playground calls a box a bin. Bin one is our box one. Putting it on the red tag list is how we'll record the first note."
+scene = "syntax"
+source = "notes.md#l01-encoding"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "bin", phrase = "Bin one" }, { id = "focus-2", target = "set", phrase = "red tag list" }]
+
+[[lines]]
+id = "l01-encoding-02"
+section = "encoding"
+show = "The word member is the predicate name. It expresses the relationship between a box and the list it belongs to. The box comes first."
+scene = "syntax"
+source = "notes.md#l01-encoding"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "pred", phrase = "word member" }, { id = "focus-2", target = "set", phrase = "list it belongs to" }]
+
+[[lines]]
+id = "l01-encoding-03"
+section = "encoding"
+show = "The second note puts bin two on the list of boxes with spares. These lines record what Maya was given. A claim goes into a separate field for evaluation."
+scene = "syntax"
+source = "notes.md#l01-encoding"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "other", phrase = "second note" }]
+
+[[lines]]
+id = "l01-encoding-04"
+section = "encoding"
+show = "The rule starts with a box on the red tag list and puts that same box on the spare list. The repeated variable keeps the box the same on both sides."
+scene = "kb"
+source = "notes.md#l01-encoding"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "cond", phrase = "red tag list" }, { id = "focus-2", target = "cons", phrase = "spare list" }]
+
+[[lines]]
+id = "l01-encoding-05"
+section = "encoding"
+show = "Maya evaluates the claim that box one holds a spare. It returns true. The playground shows where that answer came from."
+scene = "derived"
+source = "notes.md#l01-encoding"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "claim", phrase = "box one holds a spare" }, { id = "focus-2", target = "badge", phrase = "returns true" }]
+
+[[lines]]
+id = "l01-encoding-06"
+section = "encoding"
+show = "The explanation goes from the red tag to the spare. This is the same step that worked in every allowed version of the shelf."
+scene = "derived"
+source = "notes.md#l01-encoding"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "basis", phrase = "red tag" }, { id = "focus-2", target = "conclusion", phrase = "spare" }]
+
+[[lines]]
+id = "l01-closed-01"
+section = "closed"
+show = "Start with the two written facts. Add the spare that the rule forces for box one. Those are all the positive entries we need for this example."
+scene = "smallest"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "facts", phrase = "two written facts" }, { id = "focus-2", target = "forced", phrase = "Add the spare" }]
+
+[[lines]]
+id = "l01-closed-02"
+section = "closed"
+show = "The result is the smallest world that fits the shelf notes. Every true entry here is required. Any extra tag or bulb would be an addition."
+scene = "smallest"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "minimal", phrase = "smallest world" }]
+
+[[lines]]
+id = "l01-closed-03"
+section = "closed"
+show = "The claim that box two has a tag returns false. The claim that box three holds a spare is also false in this run. The records support neither claim."
+scene = "missing"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tag-result", phrase = "returns false" }, { id = "focus-2", target = "third-result", phrase = "also false" }]
+
+[[lines]]
+id = "l01-closed-04"
+section = "closed"
+show = "The playground is answering from that smallest world. Our world A can still have a tag on box two, even though the engine couldn't establish it from the notes."
+scene = "missing"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "other", phrase = "world A" }]
+
+[[lines]]
+id = "l01-closed-05"
+section = "closed"
+show = "The little wave in front of the claim means that box two has no red tag. This version comes back true. Its explanation tells us how to read that answer."
+scene = "absence"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tilde", phrase = "little wave" }, { id = "focus-2", target = "badge", phrase = "comes back true" }]
+
+[[lines]]
+id = "l01-closed-06"
+section = "closed"
+show = "The explanation names the closed-world assumption. The engine looked for support for the tag and found none. That's enough for this negated claim under that assumption."
+scene = "absence"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "closed", phrase = "closed-world assumption" }]
+
+[[lines]]
+id = "l01-closed-07"
+section = "closed"
+show = "World A still fits the original notes, and it makes the negated claim false. The notes alone leave room for both shelves."
+scene = "absence"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "worlds", phrase = "World A" }]
+
+[[lines]]
+id = "l01-closed-08"
+section = "closed"
+show = "When a rule itself depends on something being absent, Nibli settles the lower layer of facts first. The next layer can then use what was missing below it."
+scene = "layers"
+source = "notes.md#l01-closed"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "lower", phrase = "lower layer" }, { id = "focus-2", target = "upper", phrase = "next layer" }]
+
+[[lines]]
+id = "l01-extra-01"
+section = "extra"
+show = "Now Maya finds one more note. It says box two has a red tag. The second knowledge base contains the original rule and both earlier notes, plus this one."
+scene = "changed"
+source = "notes.md#l01-extra"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "entry", phrase = "one more note" }]
+
+[[lines]]
+id = "l01-extra-02"
+section = "extra"
+show = "The tag claim is now true because the new note supplies it directly. The negation is false because the engine has the very evidence it was missing."
+scene = "changed"
+source = "notes.md#l01-extra"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tag-after", phrase = "tag claim is now true" }, { id = "focus-2", target = "neg-after", phrase = "negation is false" }]
+
+[[lines]]
+id = "l01-extra-03"
+section = "extra"
+show = "The spare in box one still follows by the same rule. What changed was the record for box two. Maya never had to move a bulb to change the engine's answer."
+scene = "changed"
+source = "notes.md#l01-extra"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "one-after", phrase = "spare in box one" }]
+
+[[lines]]
+id = "l01-stamp-01"
+section = "stamp"
+show = "A reading club has a similar rule. Every book that's checked out has a date stamp on the slip inside its cover. Maya opens a book and sees a stamp."
+scene = "book"
+source = "notes.md#l01-stamp"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "checked", phrase = "checked out" }, { id = "focus-2", target = "stamp", phrase = "date stamp" }]
+
+[[lines]]
+id = "l01-stamp-02"
+section = "stamp"
+show = "The book could have been returned yesterday. The mark from an older loan would still be on the slip, and every book currently on loan could still have its stamp."
+scene = "book"
+source = "notes.md#l01-stamp"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "returned", phrase = "returned yesterday" }, { id = "focus-2", target = "old", phrase = "older loan" }]
+
+[[lines]]
+id = "l01-stamp-03"
+section = "stamp"
+show = "That returned book is a counterexample to the claim that the stamp establishes a current loan. The club's current loan record could tell Maya who's borrowing the book today."
+scene = "book"
+source = "notes.md#l01-stamp"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "current", phrase = "current loan record" }]
+
+[[lines]]
+id = "l01-stamp-04"
+section = "stamp"
+show = "Back on the shelf, box two's tag reads false and its bulb reads true in this table. The original facts and the household rule all hold together here."
+scene = "closing"
+source = "notes.md#l01-stamp"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "tag", phrase = "false" }, { id = "focus-2", target = "spare", phrase = "true" }]
+
+[[lines]]
+id = "l01-stamp-05"
+section = "stamp"
+show = "That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence."
+scene = "closing"
+source = "notes.md#l01-stamp"
+only = ["long"]
+emphasis = [{ id = "focus-1", target = "why", phrase = "one counterexample" }]
+
+[[lines]]
+id = "l01-short-story-01"
+section = "short-story"
+show = "The hallway lamp needs a new bulb. There are three boxes on a shelf, and the household has a rule. Every box with a red tag holds a spare bulb."
+scene = "short-shelf"
+source = "notes.md#l01-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "hall", phrase = "hallway lamp" }, { id = "focus-2", target = "notice", phrase = "Every box with a red tag" }]
+
+[[lines]]
+id = "l01-short-story-02"
+section = "short-story"
+show = "A note says the first box has a red tag, so the rule puts a bulb inside it. Another note says the second box holds a spare."
+scene = "short-shelf"
+source = "notes.md#l01-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "first", phrase = "first box has a red tag" }, { id = "focus-2", target = "second", phrase = "second box holds a spare" }]
+
+[[lines]]
+id = "l01-short-story-03"
+section = "short-story"
+show = "Here is one way the shelf could look. The second box is a plain box with a bulb inside. The first box still has its tag and its bulb."
+scene = "short-world"
+source = "notes.md#l01-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "tag", phrase = "plain box" }, { id = "focus-2", target = "bulb", phrase = "bulb inside" }, { id = "focus-3", target = "first", phrase = "first box still has its tag" }]
+
+[[lines]]
+id = "l01-short-story-04"
+section = "short-story"
+show = "The third box has neither a tag nor a spare bulb. That fills in the last row of the table. Every tagged box on this shelf holds a spare, exactly as promised. The household can keep that promise while leaving the second box untagged."
+scene = "short-world"
+source = "notes.md#l01-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "third", phrase = "third box" }, { id = "focus-2", target = "rule", phrase = "Every tagged box" }]
+
+[[lines]]
+id = "l01-short-story-05"
+section = "short-story"
+show = "This is one counterexample to the claim that the second box must have a tag. A spare can sit in a plain box and every note can still be true."
+scene = "short-world"
+source = "notes.md#l01-short-story"
+only = ["short"]
+emphasis = [{ id = "focus-1", target = "end", phrase = "one counterexample" }]
+
+[scenes.shelf]
+kind = "image"
+url = "build/cards/shelf.svg"
+scale = 3
+
+[scenes.shelf.targets.lamp]
+element = "lamp"
+continuity = "shelf-lamp"
+
+[scenes.shelf.targets.tag]
+element = "tag"
+continuity = "shelf-tag"
+
+[scenes.shelf.targets.spare]
+element = "spare"
+continuity = "shelf-spare"
+
+[scenes.shelf.targets.rule]
+element = "rule"
+continuity = "shelf-rule"
+
+[scenes.forward]
+kind = "image"
+url = "build/cards/forward.svg"
+scale = 3
+
+[scenes.forward.targets.start]
+element = "condition"
+continuity = "forward-start"
+
+[scenes.forward.targets.end]
+element = "end"
+continuity = "forward-end"
+
+[scenes.forward.targets.tempt]
+element = "tempt"
+continuity = "forward-tempt"
+
+[scenes.forward.targets.givens]
+elements = ["given-tag", "given-rule"]
+continuity = "forward-givens"
+
+[scenes.worlds]
+kind = "image"
+url = "build/cards/worlds.svg"
+scale = 3
+
+[scenes.worlds.targets.ahead]
+element = "atitle"
+continuity = "worlds-ahead"
+
+[scenes.worlds.targets.bhead]
+element = "btitle"
+continuity = "worlds-bhead"
+
+[scenes.worlds.targets.heads]
+elements = ["ah1", "bh1"]
+continuity = "worlds-heads"
+
+[scenes.worlds.targets.bulbs]
+elements = ["ah2", "bh2"]
+continuity = "worlds-bulbs"
+
+[scenes.worlds.targets.one-tags]
+elements = ["at1", "bt1"]
+continuity = "worlds-one-tags"
+
+[scenes.worlds.targets.one-spares]
+elements = ["as1", "bs1"]
+continuity = "worlds-one-spares"
+
+[scenes.worlds.targets.two-spares]
+elements = ["as2", "bs2"]
+continuity = "worlds-two-spares"
+
+[scenes.compare]
+kind = "image"
+url = "build/cards/compare.svg"
+scale = 3
+
+[scenes.compare.targets.both]
+elements = ["at2", "bt2"]
+continuity = "compare-both"
+
+[scenes.compare.targets.spares]
+elements = ["as2", "bs2"]
+continuity = "compare-spares"
+
+[scenes.compare.targets.yes]
+element = "at2"
+continuity = "compare-yes"
+
+[scenes.compare.targets.no]
+element = "bt2"
+continuity = "compare-no"
+
+[scenes.universal]
+kind = "image"
+url = "build/cards/universal.svg"
+scale = 3
+
+[scenes.universal.targets.required]
+element = "required"
+continuity = "universal-required"
+
+[scenes.universal.targets.breach]
+element = "breach"
+continuity = "universal-breach"
+
+[scenes.universal.targets.every]
+element = "every"
+continuity = "universal-every"
+
+[scenes.assurance]
+kind = "image"
+url = "build/cards/assurance.svg"
+scale = 3
+
+[scenes.assurance.targets.sound]
+element = "sound"
+continuity = "assurance-sound"
+
+[scenes.assurance.targets.complete]
+element = "complete"
+continuity = "assurance-complete"
+
+[scenes.assurance.targets.skip]
+element = "skip"
+continuity = "assurance-skip"
+
+[scenes.assurance.targets.bound]
+element = "bound"
+continuity = "assurance-bound"
+
+[scenes.shelf-check]
+kind = "image"
+url = "build/cards/shelf-check.svg"
+scale = 3
+
+[scenes.shelf-check.targets.proof]
+element = "proof"
+continuity = "shelf-check-proof"
+
+[scenes.shelf-check.targets.accuracy]
+element = "accuracy"
+continuity = "shelf-check-accuracy"
+
+[scenes.shelf-check.targets.fresh]
+element = "fresh"
+continuity = "shelf-check-fresh"
+
+[scenes.shelf-check.targets.missing]
+element = "missing"
+continuity = "shelf-check-missing"
+
+[scenes.shelf-check.targets.translation]
+element = "translation"
+continuity = "shelf-check-translation"
+
+[scenes.syntax]
+kind = "image"
+url = "build/cards/syntax.svg"
+scale = 3
+
+[scenes.syntax.targets.bin]
+element = "image-first"
+capture = { receipt = "build/playground/derived.targets.json", target = "kb-text/Bin1/1" }
+continuity = "syntax-bin"
+
+[scenes.syntax.targets.pred]
+element = "image-first"
+capture = { receipt = "build/playground/derived.targets.json", target = "kb-text/member/3" }
+continuity = "syntax-pred"
+
+[scenes.syntax.targets.set]
+element = "image-first"
+capture = { receipt = "build/playground/derived.targets.json", target = "kb-text/RedTagBins/2" }
+continuity = "syntax-set"
+
+[scenes.syntax.targets.other]
+element = "image-second"
+capture = { receipt = "build/playground/derived.targets.json", target = "kb-text/member(Bin2, SpareBins)./1" }
+continuity = "syntax-other"
+
+[scenes.kb]
+kind = "image"
+url = "build/cards/kb.svg"
+scale = 3
+
+[scenes.kb.targets.cond]
+element = "image-kb"
+capture = { receipt = "build/playground/derived.targets.json", target = "kb-text/RedTagBins/1" }
+continuity = "kb-cond"
+
+[scenes.kb.targets.cons]
+element = "image-kb"
+capture = { receipt = "build/playground/derived.targets.json", target = "kb-text/SpareBins/1" }
+continuity = "kb-cons"
+
+[scenes.derived]
+kind = "image"
+url = "build/cards/derived.svg"
+scale = 3
+
+[scenes.derived.targets.claim]
+element = "image-query"
+capture = { receipt = "build/playground/derived.targets.json", target = "claim-text/member(Bin1, SpareBins)./1" }
+continuity = "derived-claim"
+
+[scenes.derived.targets.badge]
+element = "image-badge"
+capture = { receipt = "build/playground/derived.targets.json", target = "result-verdict" }
+continuity = "derived-badge"
+
+[scenes.derived.targets.basis]
+element = "image-proof"
+capture = { receipt = "build/playground/derived.targets.json", target = "why/RedTagBins/1" }
+continuity = "derived-basis"
+
+[scenes.derived.targets.conclusion]
+element = "image-proof"
+capture = { receipt = "build/playground/derived.targets.json", target = "why/SpareBins/1" }
+continuity = "derived-conclusion"
+
+[scenes.smallest]
+kind = "image"
+url = "build/cards/smallest.svg"
+scale = 3
+
+[scenes.smallest.targets.facts]
+elements = ["g1", "g2"]
+continuity = "smallest-facts"
+
+[scenes.smallest.targets.forced]
+element = "bs1"
+continuity = "smallest-forced"
+
+[scenes.smallest.targets.minimal]
+element = "minimal"
+continuity = "smallest-minimal"
+
+[scenes.missing]
+kind = "image"
+url = "build/cards/missing.svg"
+scale = 3
+
+[scenes.missing.targets.tag-result]
+element = "image-tag-result"
+capture = { receipt = "build/playground/tag-missing.targets.json", target = "result-verdict" }
+continuity = "missing-tag-result"
+
+[scenes.missing.targets.third-result]
+element = "image-third-result"
+capture = { receipt = "build/playground/third.targets.json", target = "result-verdict" }
+continuity = "missing-third-result"
+
+[scenes.missing.targets.other]
+element = "other"
+continuity = "missing-other"
+
+[scenes.absence]
+kind = "image"
+url = "build/cards/absence.svg"
+scale = 3
+
+[scenes.absence.targets.tilde]
+element = "image-claim"
+capture = { receipt = "build/playground/absent.targets.json", target = "claim-text/~/1" }
+continuity = "absence-tilde"
+
+[scenes.absence.targets.badge]
+element = "image-badge"
+capture = { receipt = "build/playground/absent.targets.json", target = "result-verdict" }
+continuity = "absence-badge"
+
+[scenes.absence.targets.closed]
+element = "image-closed"
+capture = { receipt = "build/playground/absent.targets.json", target = "why/closed-world assumption/1" }
+continuity = "absence-closed"
+
+[scenes.absence.targets.worlds]
+element = "worlds"
+continuity = "absence-worlds"
+
+[scenes.layers]
+kind = "image"
+url = "build/cards/layers.svg"
+scale = 3
+
+[scenes.layers.targets.lower]
+element = "l1"
+continuity = "layers-lower"
+
+[scenes.layers.targets.upper]
+element = "l2"
+continuity = "layers-upper"
+
+[scenes.changed]
+kind = "image"
+url = "build/cards/changed.svg"
+scale = 3
+
+[scenes.changed.targets.entry]
+element = "image-added"
+capture = { receipt = "build/playground/given.targets.json", target = "kb-text/member(Bin2, RedTagBins)./1" }
+continuity = "changed-entry"
+
+[scenes.changed.targets.tag-after]
+element = "image-tag-after"
+capture = { receipt = "build/playground/given.targets.json", target = "result-verdict" }
+continuity = "changed-tag-after"
+
+[scenes.changed.targets.neg-after]
+element = "image-neg-after"
+capture = { receipt = "build/playground/no-longer-absent.targets.json", target = "result-verdict" }
+continuity = "changed-neg-after"
+
+[scenes.changed.targets.one-after]
+element = "image-one-after"
+capture = { receipt = "build/playground/still-derived.targets.json", target = "result-verdict" }
+continuity = "changed-one-after"
+
+[scenes.book]
+kind = "image"
+url = "build/cards/book.svg"
+scale = 3
+
+[scenes.book.targets.checked]
+element = "checked"
+continuity = "book-checked"
+
+[scenes.book.targets.stamp]
+element = "stamp"
+continuity = "book-stamp"
+
+[scenes.book.targets.old]
+element = "old"
+continuity = "book-old"
+
+[scenes.book.targets.returned]
+element = "returned"
+continuity = "book-returned"
+
+[scenes.book.targets.current]
+element = "current"
+continuity = "book-current"
+
+[scenes.closing]
+kind = "image"
+url = "build/cards/closing.svg"
+scale = 3
+
+[scenes.closing.targets.tag]
+element = "bt2"
+continuity = "closing-tag"
+
+[scenes.closing.targets.spare]
+element = "bs2"
+continuity = "closing-spare"
+
+[scenes.closing.targets.why]
+element = "why"
+continuity = "closing-why"
+
+[scenes.short-shelf]
+kind = "image"
+url = "build/cards/short-shelf.svg"
+scale = 3
+
+[scenes.short-shelf.targets.hall]
+element = "hall"
+continuity = "short-shelf-hall"
+
+[scenes.short-shelf.targets.notice]
+element = "notice"
+continuity = "short-shelf-notice"
+
+[scenes.short-shelf.targets.first]
+element = "first"
+continuity = "short-shelf-first"
+
+[scenes.short-shelf.targets.second]
+element = "second"
+continuity = "short-box-two-spare"
+
+[scenes.short-world]
+kind = "image"
+url = "build/cards/short-world.svg"
+scale = 3
+
+[scenes.short-world.targets.tag]
+element = "bt2"
+continuity = "short-world-tag"
+
+[scenes.short-world.targets.bulb]
+element = "bs2"
+continuity = "short-box-two-spare"
+
+[scenes.short-world.targets.first]
+elements = ["bt1", "bs1"]
+continuity = "short-world-first"
+
+[scenes.short-world.targets.third]
+elements = ["bt3", "bs3"]
+continuity = "short-world-third"
+
+[scenes.short-world.targets.rule]
+element = "rule"
+continuity = "short-world-rule"
+
+[scenes.short-world.targets.end]
+element = "end"
+continuity = "short-world-end"

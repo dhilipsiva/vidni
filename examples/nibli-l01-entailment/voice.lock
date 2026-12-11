@@ -1,0 +1,203 @@
+# Written by `vidni speak` and `vidni draft`: the seed each line's draft take was kept at.
+# Commit it, so that a redraft gives the same audio. To hear another take of
+# a line, give it another seed (docs/spec.md, The draft voice).
+
+[lines.l01-closed-01]
+key = "31e7f18cd84be6d7"
+seed = 79140997
+
+[lines.l01-closed-02]
+key = "7e4f5d2f59af9288"
+seed = 1878911985
+
+[lines.l01-closed-03]
+key = "2bd42cd9fea7d3aa"
+seed = 2022417370
+
+[lines.l01-closed-04]
+key = "495ab7665b77b6fd"
+seed = 1525646281
+
+[lines.l01-closed-05]
+key = "d9e89ec22c5569bf"
+seed = 745041304
+
+[lines.l01-closed-06]
+key = "453fe96cdaf34487"
+seed = 1195868056
+
+[lines.l01-closed-07]
+key = "f9ce4c017c644fed"
+seed = 1887975818
+
+[lines.l01-closed-08]
+key = "4ed8bdbd52d5e94e"
+seed = 1996007153
+
+[lines.l01-encoding-01]
+key = "578a1ba63b0457bc"
+seed = 928315479
+
+[lines.l01-encoding-02]
+key = "07a9b5650becbfb6"
+seed = 1822638028
+
+[lines.l01-encoding-03]
+key = "1181d637ddec7a8d"
+seed = 936393587
+
+[lines.l01-encoding-04]
+key = "81c67c310fcd4842"
+seed = 1335176824
+
+[lines.l01-encoding-05]
+key = "c96974bddfd88682"
+seed = 1480276129
+
+[lines.l01-encoding-06]
+key = "ab99f568673471bb"
+seed = 1045505935
+
+[lines.l01-exception-01]
+key = "8b0dd813c614e105"
+seed = 342371928
+
+[lines.l01-exception-02]
+key = "b113c172a83542a8"
+seed = 957410145
+
+[lines.l01-exception-03]
+key = "9a5e1647b3a16d3a"
+seed = 2055745914
+
+[lines.l01-exception-04]
+key = "078b86b792ae4868"
+seed = 273398976
+
+[lines.l01-extra-01]
+key = "143a6557ae50d340"
+seed = 2135481056
+
+[lines.l01-extra-02]
+key = "22cfcd280b07e5ec"
+seed = 187618124
+
+[lines.l01-extra-03]
+key = "f7db100c2746e0a2"
+seed = 1222630216
+
+[lines.l01-reasoner-01]
+key = "f02b80957dfed00c"
+seed = 499312685
+
+[lines.l01-reasoner-02]
+key = "819c828228f6f44b"
+seed = 351617773
+
+[lines.l01-reasoner-03]
+key = "958a9ca2edc8fbc3"
+seed = 2090806504
+
+[lines.l01-reasoner-04]
+key = "e9fe76074cd422f6"
+seed = 1148982520
+
+[lines.l01-reasoner-05]
+key = "7137287552bd8dbb"
+seed = 78193204
+
+[lines.l01-reasoner-06]
+key = "9979d8392463f621"
+seed = 1116112636
+
+[lines.l01-reasoner-07]
+key = "37c6426f99d390f3"
+seed = 446739390
+
+[lines.l01-shelf-01]
+key = "7e25f3820c737f6c"
+seed = 1126849850
+
+[lines.l01-shelf-02]
+key = "8d017f352dfdad53"
+seed = 1267986132
+
+[lines.l01-shelf-03]
+key = "87ec940f527bee16"
+seed = 1567685399
+
+[lines.l01-shelf-04]
+key = "9638d18bc28ad986"
+seed = 609473162
+
+[lines.l01-shelf-05]
+key = "11c521b044d66ecd"
+seed = 1409700389
+
+[lines.l01-shelf-06]
+key = "5a689c1f600fa6b2"
+seed = 1052717993
+
+[lines.l01-short-story-01]
+key = "fcb08c3c6a9ca927"
+seed = 1102262939
+
+[lines.l01-short-story-02]
+key = "bd90bd8fcd2c57be"
+seed = 368887893
+
+[lines.l01-short-story-03]
+key = "ba1ebaa1c3ad4834"
+seed = 923898857
+
+[lines.l01-short-story-04]
+key = "570467775495237a"
+seed = 79481783
+
+[lines.l01-short-story-05]
+key = "2c8ed4a376cd56c9"
+seed = 459961555
+
+[lines.l01-stamp-01]
+key = "ce0c543c79060070"
+seed = 1663147156
+
+[lines.l01-stamp-02]
+key = "0782fe8e0f568355"
+seed = 1364750385
+
+[lines.l01-stamp-03]
+key = "3563e52e9043fe64"
+seed = 1885911055
+
+[lines.l01-stamp-04]
+key = "834ae767b90bab56"
+seed = 887514790
+
+[lines.l01-stamp-05]
+key = "5deb4e29558d9c07"
+seed = 1233092722
+
+[lines.l01-worlds-01]
+key = "d94b9709e447fdfd"
+seed = 973171650
+
+[lines.l01-worlds-02]
+key = "37b9ad2ff256ed6e"
+seed = 1718108189
+
+[lines.l01-worlds-03]
+key = "85d07acd83ea31a6"
+seed = 7715764
+
+[lines.l01-worlds-04]
+key = "f7b7a9a7f41b8370"
+seed = 1722854504
+
+[lines.l01-worlds-05]
+key = "9dd30f528f13470d"
+seed = 1167694612
+
+[lines.l01-worlds-06]
+key = "3894d528437782dc"
+seed = 476924218
