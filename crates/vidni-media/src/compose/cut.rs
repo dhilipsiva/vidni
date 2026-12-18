@@ -17,6 +17,15 @@ use vidni_core::timeline::Timeline;
 
 /// Frames per second.
 pub const FPS: f64 = 30.0;
+
+/// First nonnegative frame whose compositor clock has reached `seconds`.
+/// Compare in seconds just as `Composer::index_at` does. A midpoint of two
+/// timestamps can be a few bits later than a nominal frame boundary.
+pub fn first_frame_at(seconds: f64) -> u64 {
+    let frame = (seconds * FPS).floor() as u64;
+    frame.saturating_add(u64::from(frame as f64 / FPS < seconds))
+}
+
 /// Seconds a camera move takes.
 const CAM_EASE: f64 = 0.7;
 /// Seconds a crossfade takes.
@@ -1350,6 +1359,20 @@ mod tests {
     #[test]
     fn ease_is_smoothstep() {
         assert_eq!((ease(-1.0), ease(0.5), ease(2.0)), (0.0, 0.5, 1.0));
+    }
+
+    #[test]
+    fn switch_frame_uses_the_actual_compositor_clock() {
+        let midpoint = (163.960 + 164.240) / 2.0;
+        assert_eq!(first_frame_at(164.1), 4923);
+        assert_eq!(first_frame_at(midpoint), 4924);
+        assert_eq!(first_frame_at(-0.12), 0);
+        for f in 1..60_000 {
+            let t = f as f64 / FPS;
+            assert_eq!(first_frame_at(t), f);
+            assert_eq!(first_frame_at(t.next_down()), f);
+            assert_eq!(first_frame_at(t.next_up()), f + 1);
+        }
     }
 
     use std::path::Path;

@@ -1,6 +1,6 @@
 //! Emphasis review inputs, advisory alignment and diagnostic previews.
 use crate::capture::Frames;
-use crate::compose::cut::EmphasisEvent;
+use crate::compose::cut::{EmphasisEvent, first_frame_at};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -205,7 +205,7 @@ pub fn collect(input: Inputs<'_>) -> Result<Vec<Cue>, String> {
             if i == 0 {
                 0
             } else {
-                frame((timeline.sentences[i - 1].end + timeline.sentences[i].start) / 2.0)
+                first_frame_at((timeline.sentences[i - 1].end + timeline.sentences[i].start) / 2.0)
             }
         })
         .chain(std::iter::once(frame(timeline.total)))
