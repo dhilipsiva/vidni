@@ -118,11 +118,11 @@ emphasis = [{ id = "focus-1", target = "rule", phrase = "Every box with a red ta
 [[lines]]
 id = "l01-shelf-04"
 section = "shelf"
-show = "Now box one has the tag named in the rule. Following the rule from that tag gives Maya a second place to look. There should be a spare inside."
+show = "Now box one has the tag named in the rule. The second note already points Maya to a spare in box two. Following the rule from box one’s tag points her to a second spare, in box one."
 scene = "forward"
 source = "notes.md#l01-shelf"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "start", phrase = "box one has the tag" }, { id = "focus-2", target = "end", phrase = "spare inside" }]
+emphasis = [{ id = "focus-1", target = "start", phrase = "box one has the tag" }, { id = "focus-2", target = "end", phrase = "a second spare" }]
 
 [[lines]]
 id = "l01-shelf-05"
@@ -235,38 +235,20 @@ emphasis = [{ id = "focus-1", target = "yes", phrase = "still possible" }]
 [[lines]]
 id = "l01-reasoner-01"
 section = "reasoner"
-show = "A sound reasoner earns each conclusion it draws. With these premises and the ordinary reading of the rule, it can derive the spare in box one. Guessing a tag on box two would break that promise."
+show = "A reasoner is a program that draws conclusions from premises. It's called sound when every conclusion it draws follows from them. From these notes and the household rule, a sound reasoner can derive the spare in box one. It never concludes that box two has a tag."
 scene = "assurance"
 source = "notes.md#l01-reasoner"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "sound", phrase = "sound reasoner" }]
-
-[[lines]]
-id = "l01-reasoner-02"
-section = "reasoner"
-show = "A complete reasoner can reach every conclusion that follows within the kind of problem it promises to handle. Soundness and completeness describe two different promises."
-scene = "assurance"
-source = "notes.md#l01-reasoner"
-only = ["long"]
-emphasis = [{ id = "focus-1", target = "complete", phrase = "complete reasoner" }]
-
-[[lines]]
-id = "l01-reasoner-03"
-section = "reasoner"
-show = "Imagine a helper who only repeated the written notes. Each statement the helper repeated would follow, yet the helper would miss the spare in box one. Sound reasoning can leave things out."
-scene = "assurance"
-source = "notes.md#l01-reasoner"
-only = ["long"]
-emphasis = [{ id = "focus-1", target = "skip", phrase = "only repeated the written notes" }]
+emphasis = [{ id = "focus-1", target = "sound", phrase = "called sound" }]
 
 [[lines]]
 id = "l01-reasoner-04"
 section = "reasoner"
-show = "Nibli puts a limit on how far it searches. For rules that never loop back on themselves, its search can find a proof within that limit. Our shelf needs just one rule step."
+show = "Our shelf claim needs one rule step. The tag record and the rule together support the spare in box one. No extra note about that spare was needed."
 scene = "assurance"
 source = "notes.md#l01-reasoner"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "bound", phrase = "limit on how far it searches" }]
+emphasis = [{ id = "focus-1", target = "bound", phrase = "one rule step" }]
 
 [[lines]]
 id = "l01-reasoner-05"
@@ -298,7 +280,7 @@ emphasis = [{ id = "focus-1", target = "missing", phrase = "note went missing" }
 [[lines]]
 id = "l01-encoding-01"
 section = "encoding"
-show = "The playground calls a box a bin. Bin one is our box one. Putting it on the red tag list is how we'll record the first note."
+show = "In the playground, we give each box a one-word name that starts with a capital letter, and we chose bins. Bin one is our box one. Putting it on the red tag list is how we'll record the first note."
 scene = "syntax"
 source = "notes.md#l01-encoding"
 only = ["long"]
@@ -352,7 +334,7 @@ emphasis = [{ id = "focus-1", target = "basis", phrase = "red tag" }, { id = "fo
 [[lines]]
 id = "l01-closed-01"
 section = "closed"
-show = "Start with the two written facts. Add the spare that the rule forces for box one. Those are all the positive entries we need for this example."
+show = "Start with the two written facts. Add the spare that the rule forces for box one. Those are all the true entries we need for this example."
 scene = "smallest"
 source = "notes.md#l01-closed"
 only = ["long"]
@@ -388,16 +370,16 @@ emphasis = [{ id = "focus-1", target = "other", phrase = "world A" }]
 [[lines]]
 id = "l01-closed-05"
 section = "closed"
-show = "The little wave in front of the claim means that box two has no red tag. This version comes back true. Its explanation tells us how to read that answer."
+show = "The little wave in front of a claim means not. This claim says that box two has no red tag. The playground returns true."
 scene = "absence"
 source = "notes.md#l01-closed"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "tilde", phrase = "little wave" }, { id = "focus-2", target = "badge", phrase = "comes back true" }]
+emphasis = [{ id = "focus-1", target = "tilde", phrase = "little wave" }, { id = "focus-2", target = "badge", phrase = "returns true" }]
 
 [[lines]]
 id = "l01-closed-06"
 section = "closed"
-show = "The explanation names the closed-world assumption. The engine looked for support for the tag and found none. That's enough for this negated claim under that assumption."
+show = "The explanation names the closed-world assumption. It's a policy for missing records: whatever the records don't establish counts as not so. No record gives box two a tag, so the claim that it has none comes back true."
 scene = "absence"
 source = "notes.md#l01-closed"
 only = ["long"]
@@ -406,20 +388,20 @@ emphasis = [{ id = "focus-1", target = "closed", phrase = "closed-world assumpti
 [[lines]]
 id = "l01-closed-07"
 section = "closed"
-show = "World A still fits the original notes, and it makes the negated claim false. The notes alone leave room for both shelves."
+show = "So this true answer doesn't follow from the notes alone. World A still fits the notes, and in World A box two has a tag."
 scene = "absence"
 source = "notes.md#l01-closed"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "worlds", phrase = "World A" }]
+emphasis = [{ id = "focus-1", target = "worlds", phrase = "World A still fits" }]
 
 [[lines]]
-id = "l01-closed-08"
+id = "l01-closed-09"
 section = "closed"
-show = "When a rule itself depends on something being absent, Nibli settles the lower layer of facts first. The next layer can then use what was missing below it."
-scene = "layers"
+show = "The answer also rests on the closed-world assumption. That assumption treats the records as complete, so it rules out World A: no record gives box two a tag. With the assumption added to the premises, only the smallest world is left, and there the claim holds."
+scene = "absence"
 source = "notes.md#l01-closed"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "lower", phrase = "lower layer" }, { id = "focus-2", target = "upper", phrase = "next layer" }]
+emphasis = [{ id = "focus-1", target = "closed", phrase = "closed-world assumption" }, { id = "focus-2", target = "worlds", phrase = "rules out World A" }]
 
 [[lines]]
 id = "l01-extra-01"
@@ -473,7 +455,7 @@ show = "That returned book is a counterexample to the claim that the stamp estab
 scene = "book"
 source = "notes.md#l01-stamp"
 only = ["long"]
-emphasis = [{ id = "focus-1", target = "current", phrase = "current loan record" }]
+emphasis = [{ id = "focus-1", target = "returned", phrase = "returned book" }, { id = "focus-2", target = "current", phrase = "current loan record" }]
 
 [[lines]]
 id = "l01-stamp-04"
@@ -487,7 +469,7 @@ emphasis = [{ id = "focus-1", target = "tag", phrase = "false" }, { id = "focus-
 [[lines]]
 id = "l01-stamp-05"
 section = "stamp"
-show = "That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence."
+show = "That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence. Next we'll look closely at rule direction, and why a one-way rule runs forward without running backward."
 scene = "closing"
 source = "notes.md#l01-stamp"
 only = ["long"]
@@ -496,16 +478,16 @@ emphasis = [{ id = "focus-1", target = "why", phrase = "one counterexample" }]
 [[lines]]
 id = "l01-short-story-01"
 section = "short-story"
-show = "The hallway lamp needs a new bulb. There are three boxes on a shelf, and the household has a rule. Every box with a red tag holds a spare bulb."
+show = "The hallway lamp needs a bulb. The household rule says every box with a red tag holds a spare bulb."
 scene = "short-shelf"
 source = "notes.md#l01-short-story"
 only = ["short"]
-emphasis = [{ id = "focus-1", target = "hall", phrase = "hallway lamp" }, { id = "focus-2", target = "notice", phrase = "Every box with a red tag" }]
+emphasis = [{ id = "focus-1", target = "hall", phrase = "hallway lamp" }, { id = "focus-2", target = "notice", phrase = "every box with a red tag" }]
 
 [[lines]]
 id = "l01-short-story-02"
 section = "short-story"
-show = "A note says the first box has a red tag, so the rule puts a bulb inside it. Another note says the second box holds a spare."
+show = "A note says the first box has a red tag, so by the rule it holds a spare. Another note says the second box holds a spare. It's tempting to say the second box must have a red tag too."
 scene = "short-shelf"
 source = "notes.md#l01-short-story"
 only = ["short"]
@@ -514,29 +496,29 @@ emphasis = [{ id = "focus-1", target = "first", phrase = "first box has a red ta
 [[lines]]
 id = "l01-short-story-03"
 section = "short-story"
-show = "Here is one way the shelf could look. The second box is a plain box with a bulb inside. The first box still has its tag and its bulb."
+show = "Here is one shelf that fits everything we know. The second box is plain, with a bulb inside. The first box has its tag and its bulb."
 scene = "short-world"
 source = "notes.md#l01-short-story"
 only = ["short"]
-emphasis = [{ id = "focus-1", target = "tag", phrase = "plain box" }, { id = "focus-2", target = "bulb", phrase = "bulb inside" }, { id = "focus-3", target = "first", phrase = "first box still has its tag" }]
+emphasis = [{ id = "focus-1", target = "tag", phrase = "second box is plain" }, { id = "focus-2", target = "bulb", phrase = "a bulb inside" }, { id = "focus-3", target = "first", phrase = "first box has its tag" }]
 
 [[lines]]
 id = "l01-short-story-04"
 section = "short-story"
-show = "The third box has neither a tag nor a spare bulb. That fills in the last row of the table. Every tagged box on this shelf holds a spare, exactly as promised. The household can keep that promise while leaving the second box untagged."
+show = "Every tagged box holds a spare, so the rule holds, and so do both notes. Yet the second box has no tag."
 scene = "short-world"
 source = "notes.md#l01-short-story"
 only = ["short"]
-emphasis = [{ id = "focus-1", target = "third", phrase = "third box" }, { id = "focus-2", target = "rule", phrase = "Every tagged box" }]
+emphasis = [{ id = "focus-1", target = "rule", phrase = "Every tagged box" }]
 
 [[lines]]
 id = "l01-short-story-05"
 section = "short-story"
-show = "This is one counterexample to the claim that the second box must have a tag. A spare can sit in a plain box and every note can still be true."
+show = "That one shelf is a counterexample. A red tag tells you there's a spare. A spare doesn't tell you there's a red tag. For the lamp, either box will do."
 scene = "short-world"
 source = "notes.md#l01-short-story"
 only = ["short"]
-emphasis = [{ id = "focus-1", target = "end", phrase = "one counterexample" }]
+emphasis = [{ id = "focus-1", target = "end", phrase = "a counterexample" }]
 
 [scenes.shelf]
 kind = "image"
@@ -577,7 +559,7 @@ element = "tempt"
 continuity = "forward-tempt"
 
 [scenes.forward.targets.givens]
-elements = ["given-tag", "given-rule"]
+elements = ["given-tag", "given-spare", "given-rule"]
 continuity = "forward-givens"
 
 [scenes.worlds]
@@ -659,14 +641,6 @@ scale = 3
 [scenes.assurance.targets.sound]
 element = "sound"
 continuity = "assurance-sound"
-
-[scenes.assurance.targets.complete]
-element = "complete"
-continuity = "assurance-complete"
-
-[scenes.assurance.targets.skip]
-element = "skip"
-continuity = "assurance-skip"
 
 [scenes.assurance.targets.bound]
 element = "bound"
@@ -821,19 +795,6 @@ continuity = "absence-closed"
 [scenes.absence.targets.worlds]
 element = "worlds"
 continuity = "absence-worlds"
-
-[scenes.layers]
-kind = "image"
-url = "build/cards/layers.svg"
-scale = 3
-
-[scenes.layers.targets.lower]
-element = "l1"
-continuity = "layers-lower"
-
-[scenes.layers.targets.upper]
-element = "l2"
-continuity = "layers-upper"
 
 [scenes.changed]
 kind = "image"

@@ -4,6 +4,63 @@
 
 Maya needs a bulb for the hallway lamp. From two notes and a household rule she can establish that the first box holds a spare. Two possible shelves give different answers about the second box’s tag. The self-contained vertical cut is *The Box Without a Red Tag*.
 
+
+## Revision · 2026-12-15
+
+Five narration lines and the Short changed after a fresh review, where a first-time reader lost
+the thread at the closed-world lines:
+
+- `l01-closed-05` to `-07` now say what the closed-world assumption assumes (a
+  policy for missing records: what the records don't establish counts as not so)
+  and that the TRUE for "no tag" describes the records, not every possible shelf.
+- `l01-reasoner-01` says what makes a reasoner sound, as the card does.
+- `l01-encoding-01` no longer says the playground calls a box a bin; we chose the name.
+- After the third accuracy check: `l01-encoding-01` no longer says any one-word name would do (`This` and `Me` collide with pronouns; a lowercase name is refused).
+- After the second accuracy check: `l01-shelf-04` says which spare each note and the rule point to.
+- After the second reader gate: `l01-closed-09` says the assumption treats the records as complete and so rules out World A (a reader stumbled on “World A breaks it”); `l01-encoding-01` says any one-word name would do; `l01-closed-01` says “true entries” for the undefined “positive entries”.
+- After the first reader gate (two fresh readers both asked whether the engine is unsound): `l01-closed-07` says the true answer for “no tag” doesn't follow from the notes alone, and the new `l01-closed-09` says it rests on the closed-world assumption, which World A breaks; with that assumption among the premises only the smallest world is left. `l01-reasoner-01` says what a reasoner is and drops “that promise”; `l01-shelf-04` says which second box the rule points to; `l01-encoding-01` gives each box a one-word name instead of renaming it.
+- The Short states the tempting claim early, drops the third box, says the general point (a red tag tells you there's a spare; a spare doesn't tell you there's a red tag) and pays off the lamp. A cold reader had lost it: the claim came only at the end.
+
+The labels "Positive tag lookup" and "Negated claim", added to the negation card on
+2026-12-14 and never drawn, are dropped with their targets `positive` and
+`negative`: the card shows the real playground output as before. The reasoner card
+now shows soundness only, matching the narration, and the forward card lists all
+three starting statements. `build/art.py` and `build/story.tsv` were brought up to
+date and every card regenerated; only `forward.svg` and `assurance.svg` changed.
+Every highlight target resolves to one element of its card. The playground
+captures are still those of 2026-11-23; recapture them when the playground is
+redeployed, and measure all targets again before rendering. The repaired playground of
+2026-12-15 (uncommitted in the engine until the owner commits it) words three of them
+differently: `derived.svg` shows the old Why line “Because bin1 members redtagbins, bin1
+members sparebins.” (now “Because Bin1 is a member of RedTagBins, Bin1 is a member of
+SpareBins.”); `absence.svg` shows the old structural Why for the not claim (now “Because
+nothing known establishes the negated statement.” with the closed-world note, which
+`l01-closed-06` still describes); and `build/playground/tag-missing.txt` reads “…that
+member.member(bin2).” (now a claim-named sentence). No narration line depends on the
+old wording.
+
+## Writing revision · 2026-12-14
+
+This is the current writing package. The 2026-11-23 media below are historical
+review cuts of the earlier script. They do not validate this revision’s audio,
+geometry, highlight timing or runtime. No revised video has been rendered.
+
+The central goal remains entailment and one counterexample. Completeness and
+search budgets move to Lesson 24 and the later search lesson; layered absence
+tests move to the negation lesson. The source table in the course tracker retains
+those obligations at their new teaching destinations.
+
+The negation scene preserves the real playground output and adds two separately
+measured text labels outside the capture: “Positive tag lookup: unsupported” and
+“Negated claim: TRUE under the closed-world assumption”. Their new targets are
+`positive` and `negative`; no rectangle or timing is inferred from text length.
+The embedded artwork source below is updated for the next production rebuild.
+Regenerate assets and measure all targets before rendering. The old scene bytes
+and old cue receipts cannot certify these changed layouts.
+
+The Short now says that the notes and rule establish the bulb’s presence; the
+rule does not physically place a bulb in a box. Human review remains pending.
+
 ## Script and recording sheet
 
 <a id="l01-shelf"></a>
@@ -15,7 +72,7 @@ The first note says box one has a red tag. The second says box two holds a spare
 
 The card also gives the household rule. Every box with a red tag holds a spare bulb. The family put those tags on to help people find a replacement.
 
-Now box one has the tag named in the rule. Following the rule from that tag gives Maya a second place to look. There should be a spare inside.
+Now box one has the tag named in the rule. The second note already points Maya to a spare in box two. Following the rule from box one’s tag points her to a second spare, in box one.
 
 These starting statements are the premises. Just as with the parcel shop's rule, a box that meets the condition gets the conclusion.
 
@@ -26,7 +83,7 @@ It's tempting to add that box two has a red tag. After all, the second note alre
 | l01-shelf-01 | shelf | “spare light bulb” → lamp |
 | l01-shelf-02 | shelf | “box one has a red tag” → tag · “box two holds a spare bulb” → spare |
 | l01-shelf-03 | shelf | “Every box with a red tag” → rule |
-| l01-shelf-04 | forward | “box one has the tag” → start · “spare inside” → end |
+| l01-shelf-04 | forward | “box one has the tag” → start · “a second spare” → end |
 | l01-shelf-05 | forward | “starting statements” → givens |
 | l01-shelf-06 | forward | “box two has a red tag” → tempt |
 
@@ -75,13 +132,9 @@ A tag on box two is still possible. World A shows that. To establish the tag fro
 <a id="l01-reasoner"></a>
 ### What a proof promises
 
-A sound reasoner earns each conclusion it draws. With these premises and the ordinary reading of the rule, it can derive the spare in box one. Guessing a tag on box two would break that promise.
+A reasoner is a program that draws conclusions from premises. It's called sound when every conclusion it draws follows from them. From these notes and the household rule, a sound reasoner can derive the spare in box one. It never concludes that box two has a tag.
 
-A complete reasoner can reach every conclusion that follows within the kind of problem it promises to handle. Soundness and completeness describe two different promises.
-
-Imagine a helper who only repeated the written notes. Each statement the helper repeated would follow, yet the helper would miss the spare in box one. Sound reasoning can leave things out.
-
-Nibli puts a limit on how far it searches. For rules that never loop back on themselves, its search can find a proof within that limit. Our shelf needs just one rule step.
+Our shelf claim needs one rule step. The tag record and the rule together support the spare in box one. No extra note about that spare was needed.
 
 A true result gives Maya a proof of the claim under the assumptions in use. The person at the shelf still has a different job.
 
@@ -91,10 +144,8 @@ They can also check whether a note went missing, and whether the rule entered in
 
 | Line | Scene | Words that bring up the outline |
 |---|---|---|
-| l01-reasoner-01 | assurance | “sound reasoner” → sound |
-| l01-reasoner-02 | assurance | “complete reasoner” → complete |
-| l01-reasoner-03 | assurance | “only repeated the written notes” → skip |
-| l01-reasoner-04 | assurance | “limit on how far it searches” → bound |
+| l01-reasoner-01 | assurance | “called sound” → sound |
+| l01-reasoner-04 | assurance | “one rule step” → bound |
 | l01-reasoner-05 | shelf-check | “proof of the claim” → proof |
 | l01-reasoner-06 | shelf-check | “right box” → accuracy · “last bulb” → fresh |
 | l01-reasoner-07 | shelf-check | “note went missing” → missing · “same thing as the card” → translation |
@@ -102,7 +153,7 @@ They can also check whether a note went missing, and whether the rule entered in
 <a id="l01-encoding"></a>
 ### The shelf in Nibli
 
-The playground calls a box a bin. Bin one is our box one. Putting it on the red tag list is how we'll record the first note.
+In the playground, we give each box a one-word name that starts with a capital letter, and we chose bins. Bin one is our box one. Putting it on the red tag list is how we'll record the first note.
 
 The word member is the predicate name. It expresses the relationship between a box and the list it belongs to. The box comes first.
 
@@ -126,7 +177,7 @@ The explanation goes from the red tag to the spare. This is the same step that w
 <a id="l01-closed"></a>
 ### The world the engine uses
 
-Start with the two written facts. Add the spare that the rule forces for box one. Those are all the positive entries we need for this example.
+Start with the two written facts. Add the spare that the rule forces for box one. Those are all the true entries we need for this example.
 
 The result is the smallest world that fits the shelf notes. Every true entry here is required. Any extra tag or bulb would be an addition.
 
@@ -134,13 +185,13 @@ The claim that box two has a tag returns false. The claim that box three holds a
 
 The playground is answering from that smallest world. Our world A can still have a tag on box two, even though the engine couldn't establish it from the notes.
 
-The little wave in front of the claim means that box two has no red tag. This version comes back true. Its explanation tells us how to read that answer.
+The little wave in front of a claim means not. This claim says that box two has no red tag. The playground returns true.
 
-The explanation names the closed-world assumption. The engine looked for support for the tag and found none. That's enough for this negated claim under that assumption.
+The explanation names the closed-world assumption. It's a policy for missing records: whatever the records don't establish counts as not so. No record gives box two a tag, so the claim that it has none comes back true.
 
-World A still fits the original notes, and it makes the negated claim false. The notes alone leave room for both shelves.
+So this true answer doesn't follow from the notes alone. World A still fits the notes, and in World A box two has a tag.
 
-When a rule itself depends on something being absent, Nibli settles the lower layer of facts first. The next layer can then use what was missing below it.
+The answer also rests on the closed-world assumption. That assumption treats the records as complete, so it rules out World A: no record gives box two a tag. With the assumption added to the premises, only the smallest world is left, and there the claim holds.
 
 | Line | Scene | Words that bring up the outline |
 |---|---|---|
@@ -148,10 +199,10 @@ When a rule itself depends on something being absent, Nibli settles the lower la
 | l01-closed-02 | smallest | “smallest world” → minimal |
 | l01-closed-03 | missing | “returns false” → tag-result · “also false” → third-result |
 | l01-closed-04 | missing | “world A” → other |
-| l01-closed-05 | absence | “little wave” → tilde · “comes back true” → badge |
+| l01-closed-05 | absence | “little wave” → tilde · “returns true” → badge |
 | l01-closed-06 | absence | “closed-world assumption” → closed |
-| l01-closed-07 | absence | “World A” → worlds |
-| l01-closed-08 | layers | “lower layer” → lower · “next layer” → upper |
+| l01-closed-07 | absence | “World A still fits” → worlds |
+| l01-closed-09 | absence | “closed-world assumption” → closed · “rules out World A” → worlds |
 
 <a id="l01-extra"></a>
 ### One new note
@@ -179,36 +230,36 @@ That returned book is a counterexample to the claim that the stamp establishes a
 
 Back on the shelf, box two's tag reads false and its bulb reads true in this table. The original facts and the household rule all hold together here.
 
-That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence.
+That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence. Next we'll look closely at rule direction, and why a one-way rule runs forward without running backward.
 
 | Line | Scene | Words that bring up the outline |
 |---|---|---|
 | l01-stamp-01 | book | “checked out” → checked · “date stamp” → stamp |
 | l01-stamp-02 | book | “returned yesterday” → returned · “older loan” → old |
-| l01-stamp-03 | book | “current loan record” → current |
+| l01-stamp-03 | book | “returned book” → returned · “current loan record” → current |
 | l01-stamp-04 | closing | “false” → tag · “true” → spare |
 | l01-stamp-05 | closing | “one counterexample” → why |
 
 <a id="l01-short-story"></a>
 ### Standalone Short · The Box Without a Red Tag
 
-The hallway lamp needs a new bulb. There are three boxes on a shelf, and the household has a rule. Every box with a red tag holds a spare bulb.
+The hallway lamp needs a bulb. The household rule says every box with a red tag holds a spare bulb.
 
-A note says the first box has a red tag, so the rule puts a bulb inside it. Another note says the second box holds a spare.
+A note says the first box has a red tag, so by the rule it holds a spare. Another note says the second box holds a spare. It's tempting to say the second box must have a red tag too.
 
-Here is one way the shelf could look. The second box is a plain box with a bulb inside. The first box still has its tag and its bulb.
+Here is one shelf that fits everything we know. The second box is plain, with a bulb inside. The first box has its tag and its bulb.
 
-The third box has neither a tag nor a spare bulb. That fills in the last row of the table. Every tagged box on this shelf holds a spare, exactly as promised. The household can keep that promise while leaving the second box untagged.
+Every tagged box holds a spare, so the rule holds, and so do both notes. Yet the second box has no tag.
 
-This is one counterexample to the claim that the second box must have a tag. A spare can sit in a plain box and every note can still be true.
+That one shelf is a counterexample. A red tag tells you there's a spare. A spare doesn't tell you there's a red tag. For the lamp, either box will do.
 
 | Line | Scene | Words that bring up the outline |
 |---|---|---|
-| l01-short-story-01 | short-shelf | “hallway lamp” → hall · “Every box with a red tag” → notice |
+| l01-short-story-01 | short-shelf | “hallway lamp” → hall · “every box with a red tag” → notice |
 | l01-short-story-02 | short-shelf | “first box has a red tag” → first · “second box holds a spare” → second |
-| l01-short-story-03 | short-world | “plain box” → tag · “bulb inside” → bulb · “first box still has its tag” → first |
-| l01-short-story-04 | short-world | “third box” → third · “Every tagged box” → rule |
-| l01-short-story-05 | short-world | “one counterexample” → end |
+| l01-short-story-03 | short-world | “second box is plain” → tag · “a bulb inside” → bulb · “first box has its tag” → first |
+| l01-short-story-04 | short-world | “Every tagged box” → rule |
+| l01-short-story-05 | short-world | “a counterexample” → end |
 
 ## Replaying the shelf
 
@@ -251,8 +302,8 @@ World B is also the least positive shelf satisfying this program. A positive cel
 
 | Course checkpoint | Where it is taught |
 |---|---|
-| LF.01 and APP-G.01 | Two complete tables, the all-world test and a specific counterexample. The minimum-model and layers scenes explain Nibli's closed-world choices. |
-| CH02.06 and APP-E.02 | Soundness and completeness, a reasoner that merely repeats the inputs, and the bound on nonrecursive proof search. The narration separates note accuracy, currency, coverage and faithful encoding. |
+| LF.01 and APP-G.01 | Two complete tables, the all-world test and a specific counterexample. The smallest-world and negation scenes explain Nibli's closed-world choices. |
+| CH02.06 and APP-E.02 | Soundness in this one-step example. Completeness, the premise-only helper and bounded search are developed in the revised logic-map/search lessons. The narration separates note accuracy, currency, coverage and faithful encoding. |
 | CH06.08 | A negative claim can succeed through absence under the selected assumption. The before-and-after evaluations show exactly what changes. |
 | CH07.02 | Apply the tag rule forward. World B provides a direct counterexample to its converse. The next full lesson develops rule direction. |
 
@@ -316,9 +367,9 @@ done
 ````text
 # shelf	Two notes on a shelf
 shelf	lamp=spare light bulb	Maya needs a spare light bulb for the hallway lamp. Above the tool drawer are three closed boxes and a card left by the person who packed them.
-shelf	tag=Box one has a red tag;;spare=box two holds a spare bulb	The first note says box one has a red tag. The second says box two holds a spare bulb.
-shelf	rule=every box with a red tag	The card also gives the household rule. Every box with a red tag holds a spare bulb. The family put those tags on to help people find a replacement.
-forward	start=box one has the tag;;end=spare inside	Now box one has the tag named in the rule. Following the rule from that tag gives Maya a second place to look. There should be a spare inside.
+shelf	tag=box one has a red tag;;spare=box two holds a spare bulb	The first note says box one has a red tag. The second says box two holds a spare bulb.
+shelf	rule=Every box with a red tag	The card also gives the household rule. Every box with a red tag holds a spare bulb. The family put those tags on to help people find a replacement.
+forward	start=box one has the tag;;end=a second spare	Now box one has the tag named in the rule. The second note already points Maya to a spare in box two. Following the rule from box one’s tag points her to a second spare, in box one.
 forward	givens=starting statements	These starting statements are the premises. Just as with the parcel shop's rule, a box that meets the condition gets the conclusion.
 forward	tempt=box two has a red tag	It's tempting to add that box two has a red tag. After all, the second note already says there's a bulb inside. That step goes the other way.
 # worlds	Two ways the shelf could be
@@ -334,29 +385,27 @@ compare	yes=In world A;;no=In world B	In world A, box two has a red tag. In worl
 compare	no=one counterexample	World B gives us one counterexample. Every premise holds there, and the claim that box two has a red tag fails. That settles whether the claim follows.
 compare	yes=still possible	A tag on box two is still possible. World A shows that. To establish the tag from these premises, Maya would need it to appear in every allowed world.
 # reasoner	What a proof promises
-assurance	sound=sound reasoner	A sound reasoner earns each conclusion it draws. With these premises and the ordinary reading of the rule, it can derive the spare in box one. Guessing a tag on box two would break that promise.
-assurance	complete=complete reasoner	A complete reasoner can reach every conclusion that follows within the kind of problem it promises to handle. Soundness and completeness describe two different promises.
-assurance	skip=only repeated the written notes	Imagine a helper who only repeated the written notes. Each statement the helper repeated would follow, yet the helper would miss the spare in box one. Sound reasoning can leave things out.
-assurance	bound=limit on how far it searches	Nibli puts a limit on how far it searches. For rules that never loop back on themselves, its search can find a proof within that limit. Our shelf needs just one rule step.
+assurance	sound=called sound	A reasoner is a program that draws conclusions from premises. It's called sound when every conclusion it draws follows from them. From these notes and the household rule, a sound reasoner can derive the spare in box one. It never concludes that box two has a tag.
+assurance	bound=one rule step	Our shelf claim needs one rule step. The tag record and the rule together support the spare in box one. No extra note about that spare was needed.
 shelf-check	proof=proof of the claim	A true result gives Maya a proof of the claim under the assumptions in use. The person at the shelf still has a different job.
 shelf-check	accuracy=right box;;fresh=last bulb	They can check whether the note names the right box and whether someone took the last bulb yesterday. A rule can be applied correctly to an old note.
 shelf-check	missing=note went missing;;translation=same thing as the card	They can also check whether a note went missing, and whether the rule entered in the computer says the same thing as the card. Each of those checks needs evidence outside the proof.
 # encoding	The shelf in Nibli
-syntax	bin=Bin one;;set=red tag list	The playground calls a box a bin. Bin one is our box one. Putting it on the red tag list is how we'll record the first note.
+syntax	bin=Bin one;;set=red tag list	In the playground, we give each box a one-word name that starts with a capital letter, and we chose bins. Bin one is our box one. Putting it on the red tag list is how we'll record the first note.
 syntax	pred=word member;;set=list it belongs to	The word member is the predicate name. It expresses the relationship between a box and the list it belongs to. The box comes first.
 syntax	other=second note	The second note puts bin two on the list of boxes with spares. These lines record what Maya was given. A claim goes into a separate field for evaluation.
 kb	cond=red tag list;;cons=spare list	The rule starts with a box on the red tag list and puts that same box on the spare list. The repeated variable keeps the box the same on both sides.
 derived	claim=box one holds a spare;;badge=returns true	Maya evaluates the claim that box one holds a spare. It returns true. The playground shows where that answer came from.
 derived	basis=red tag;;conclusion=spare	The explanation goes from the red tag to the spare. This is the same step that worked in every allowed version of the shelf.
 # closed	The world the engine uses
-smallest	facts=two written facts;;forced=add the spare	Start with the two written facts. Add the spare that the rule forces for box one. Those are all the positive entries we need for this example.
+smallest	facts=two written facts;;forced=Add the spare	Start with the two written facts. Add the spare that the rule forces for box one. Those are all the true entries we need for this example.
 smallest	minimal=smallest world	The result is the smallest world that fits the shelf notes. Every true entry here is required. Any extra tag or bulb would be an addition.
 missing	tag-result=returns false;;third-result=also false	The claim that box two has a tag returns false. The claim that box three holds a spare is also false in this run. The records support neither claim.
 missing	other=world A	The playground is answering from that smallest world. Our world A can still have a tag on box two, even though the engine couldn't establish it from the notes.
-absence	tilde=little wave;;badge=comes back true	The little wave in front of the claim means that box two has no red tag. This version comes back true. Its explanation tells us how to read that answer.
-absence	closed=closed-world assumption	The explanation names the closed-world assumption. The engine looked for support for the tag and found none. That's enough for this negated claim under that assumption.
-absence	worlds=World A	World A still fits the original notes, and it makes the negated claim false. The notes alone leave room for both shelves.
-layers	lower=lower layer;;upper=next layer	When a rule itself depends on something being absent, Nibli settles the lower layer of facts first. The next layer can then use what was missing below it.
+absence	tilde=little wave;;badge=returns true	The little wave in front of a claim means not. This claim says that box two has no red tag. The playground returns true.
+absence	closed=closed-world assumption	The explanation names the closed-world assumption. It's a policy for missing records: whatever the records don't establish counts as not so. No record gives box two a tag, so the claim that it has none comes back true.
+absence	worlds=World A still fits	So this true answer doesn't follow from the notes alone. World A still fits the notes, and in World A box two has a tag.
+absence	closed=closed-world assumption;;worlds=rules out World A	The answer also rests on the closed-world assumption. That assumption treats the records as complete, so it rules out World A: no record gives box two a tag. With the assumption added to the premises, only the smallest world is left, and there the claim holds.
 # extra	One new note
 changed	entry=one more note	Now Maya finds one more note. It says box two has a red tag. The second knowledge base contains the original rule and both earlier notes, plus this one.
 changed	tag-after=tag claim is now true;;neg-after=negation is false	The tag claim is now true because the new note supplies it directly. The negation is false because the engine has the very evidence it was missing.
@@ -364,15 +413,15 @@ changed	one-after=spare in box one	The spare in box one still follows by the sam
 # stamp	A date stamp in a library book
 book	checked=checked out;;stamp=date stamp	A reading club has a similar rule. Every book that's checked out has a date stamp on the slip inside its cover. Maya opens a book and sees a stamp.
 book	returned=returned yesterday;;old=older loan	The book could have been returned yesterday. The mark from an older loan would still be on the slip, and every book currently on loan could still have its stamp.
-book	current=current loan record	That returned book is a counterexample to the claim that the stamp establishes a current loan. The club's current loan record could tell Maya who's borrowing the book today.
+book	returned=returned book;;current=current loan record	That returned book is a counterexample to the claim that the stamp establishes a current loan. The club's current loan record could tell Maya who's borrowing the book today.
 closing	tag=false;;spare=true	Back on the shelf, box two's tag reads false and its bulb reads true in this table. The original facts and the household rule all hold together here.
-closing	why=one counterexample	That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence.
+closing	why=one counterexample	That's why one counterexample settles it. The spare in box one follows from the premises. A tag on box two takes an extra piece of evidence. Next we'll look closely at rule direction, and why a one-way rule runs forward without running backward.
 # short-story	
-short-shelf	hall=hallway lamp;;notice=every box with a red tag	The hallway lamp needs a new bulb. There are three boxes on a shelf, and the household has a rule. Every box with a red tag holds a spare bulb.
-short-shelf	first=first box has a red tag;;second=second box holds a spare	A note says the first box has a red tag, so the rule puts a bulb inside it. Another note says the second box holds a spare.
-short-world	tag=plain box;;bulb=bulb inside;;first=first box still has its tag	Here is one way the shelf could look. The second box is a plain box with a bulb inside. The first box still has its tag and its bulb.
-short-world	third=third box;;rule=every tagged box	The third box has neither a tag nor a spare bulb. That fills in the last row of the table. Every tagged box on this shelf holds a spare, exactly as promised. The household can keep that promise while leaving the second box untagged.
-short-world	end=one counterexample	This is one counterexample to the claim that the second box must have a tag. A spare can sit in a plain box and every note can still be true.
+short-shelf	hall=hallway lamp;;notice=every box with a red tag	The hallway lamp needs a bulb. The household rule says every box with a red tag holds a spare bulb.
+short-shelf	first=first box has a red tag;;second=second box holds a spare	A note says the first box has a red tag, so by the rule it holds a spare. Another note says the second box holds a spare. It's tempting to say the second box must have a red tag too.
+short-world	tag=second box is plain;;bulb=a bulb inside;;first=first box has its tag	Here is one shelf that fits everything we know. The second box is plain, with a bulb inside. The first box has its tag and its bulb.
+short-world	rule=Every tagged box	Every tagged box holds a spare, so the rule holds, and so do both notes. Yet the second box has no tag.
+short-world	end=a counterexample	That one shelf is a counterexample. A red tag tells you there's a spare. A spare doesn't tell you there's a red tag. For the lamp, either box will do.
 ````
 
 </details>
@@ -484,11 +533,14 @@ b+=txt('rule',629,542,'Every box with a red tag',35,INK,DISPLAY)+txt('rule2',629
 make('shelf',b,keys('lamp','tag','spare','rule'))
 
 b=top('THE HOUSEHOLD RULE','From a tag to a bulb')
-b+=sub('prem',68,224,'STARTING STATEMENTS')+txt('given-tag',67,285,'Box 1 has a red tag.',35)+txt('given-rule',67,345,'Every red-tagged box holds a spare.',35)
-b+=path('M 65 378 H 1215')+txt('condition',69,462,'Box 1 has the tag',43,INK,DISPLAY)
-b+=path('M 526 448 H 660 M 639 431 L 660 448 L 639 465',MUTED,4)+txt('end',710,462,'Box 1 holds a spare',42,INK,DISPLAY)
+# All three starting statements: the narration calls them the premises and then
+# leans on the second note.
+b+=sub('prem',68,214,'STARTING STATEMENTS')+txt('given-tag',67,262,'Box 1 has a red tag.',33)
+b+=txt('given-spare',67,310,'Box 2 holds a spare bulb.',33)+txt('given-rule',67,358,'Every red-tagged box holds a spare.',33)
+b+=path('M 65 392 H 1215')+txt('condition',69,470,'Box 1 has the tag',43,INK,DISPLAY)
+b+=path('M 526 456 H 660 M 639 439 L 660 456 L 639 473',MUTED,4)+txt('end',710,470,'Box 1 holds a spare',42,INK,DISPLAY)
 b+=sub('maybe',68,574,'PROPOSED SECOND CLAIM')+txt('tempt',68,635,'Box 2 has a red tag.',36)
-make('forward',b,{'start':'condition','end':'end','tempt':'tempt','givens':['given-tag','given-rule']})
+make('forward',b,{'start':'condition','end':'end','tempt':'tempt','givens':['given-tag','given-spare','given-rule']})
 
 models=json.loads((P/'build/fixtures/worlds.json').read_text())['examples']
 def world_panel(prefix,world,x,y,w=548):
@@ -524,12 +576,11 @@ b+=txt('claim',67,505,'Box 1 holds a spare',47,INK,DISPLAY)
 b+=txt('every',67,595,'True in every world that fits the premises',36)
 make('universal',b,keys('required','breach','every'))
 
-b=top('REASONING FROM PREMISES','Two promises a reasoner can make')
-for x,title,desc,subdesc,key in [(65,'Soundness','Everything it derives','follows from the premises.','sound'),(659,'Completeness','It can derive everything','that follows in the stated scope.','complete')]:
-    b+=box(x,200,556,226)+txt(key,x+28,270,title,42,INK,DISPLAY)+txt(key+'a',x+28,343,desc,30)+txt(key+'b',x+28,388,subdesc,29)
-b+=txt('skip',68,530,'Repeating only the two notes misses a conclusion.',32)
-b+=txt('bound',68,625,'Nibli’s search guarantee has a depth limit.',32,MUTED)
-make('assurance',b,keys('sound','complete','skip','bound'))
+b=top('REASONING FROM PREMISES','What supports this conclusion')
+b+=box(65,205,1146,230)+txt('sound',95,278,'Soundness',42,INK,DISPLAY)
+b+=txt('sound-a',95,351,'Each conclusion follows from the premises.',32)
+b+=txt('bound',68,545,'Box 1: the tag and one rule step establish a spare.',32,MUTED)
+make('assurance',b,keys('sound','bound'))
 
 b=top('CHECKING THE PREMISES','The person at the shelf')
 b+=box(66,195,1146,101)+txt('proof',98,260,'A proof from the encoded notes and assumptions',36,INK,DISPLAY)
@@ -588,12 +639,6 @@ b+=sub('why',67,415,'FROM THE PLAYGROUND EXPLANATION')
 b=embed(b,t,'absent','closed',['why/closed-world assumption/1','why/nothing known contradicts it/1'],{'closed':'why/closed-world assumption/1'},(65,432,1148,125),14)
 b+=txt('worlds',68,642,'World A still allows the tag.',34,MUTED)
 t['worlds']='worlds';make('absence',b,t)
-
-b=top('RULES THAT USE ABSENCE','The order matters')
-b+=box(66,202,1145,165)+sub('l1',99,255,'LOWER LAYER')+txt('lower',99,324,'Settle which facts can be established.',36,INK,DISPLAY)
-b+=path('M 152 370 V 402 M 138 388 L 152 403 L 166 388',MUTED,3)
-b+=box(66,408,1145,165)+sub('l2',99,461,'NEXT LAYER')+txt('upper',99,530,'Check which facts were missing below.',36,INK,DISPLAY)
-make('layers',b,{'lower':'l1','upper':'l2'})
 
 b=top('SECOND KNOWLEDGE BASE','One more note about box 2');t={}
 k='kb-text/member(Bin2, RedTagBins)./1'
