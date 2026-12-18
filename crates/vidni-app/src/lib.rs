@@ -8,6 +8,7 @@
 pub mod actions;
 pub mod app;
 pub mod cues;
+mod distribution;
 pub mod editor;
 pub mod export;
 pub mod jobs;

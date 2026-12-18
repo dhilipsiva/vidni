@@ -1487,6 +1487,66 @@ fn an_assistants_session_is_held_to_the_protocol() {
 }
 
 #[test]
+fn youtube_accepts_a_google_desktop_download_at_the_default_settings_path() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::os::unix::fs::PermissionsExt;
+    use std::process::Stdio;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("youtube.json");
+    let raw = r#"{"installed":{"client_id":"example","client_secret":"private-fixture"}}"#;
+    fs::write(&path, raw).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+    let youtube = || {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_vidni"));
+        cmd.arg("youtube")
+            .env_remove("VIDNI_YOUTUBE")
+            .env_remove("VIDNI_YOUTUBE_API")
+            .env("VIDNI_CONFIG", dir.path());
+        cmd
+    };
+    let status = youtube().arg("status").output().unwrap();
+    assert!(status.status.success());
+    assert!(!String::from_utf8_lossy(&status.stdout).contains("private-fixture"));
+    for select_file in [false, true] {
+        let mut cmd = youtube();
+        cmd.arg("connect");
+        if select_file {
+            cmd.arg("--client").arg(&path);
+        }
+        let mut child = cmd
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        // Stop at the local browser callback. No Google request or real login.
+        let mut state = String::new();
+        for line in BufReader::new(child.stdout.take().unwrap()).lines() {
+            let line = line.unwrap();
+            assert!(!line.contains("private-fixture"));
+            if let Some((_, query)) = line.split_once("&state=") {
+                state = query.split('&').next().unwrap().into();
+            }
+            if let Some(url) = line.strip_prefix("waiting for the browser to come back to http://")
+            {
+                let addr = url.split_whitespace().next().unwrap();
+                assert!(addr.starts_with("127.0.0.1:"));
+                let mut stream = std::net::TcpStream::connect(addr).unwrap();
+                write!(
+                    stream,
+                    "GET /?error=access_denied&state={state} HTTP/1.1\r\nHost: localhost\r\n\r\n"
+                )
+                .unwrap();
+                break;
+            }
+        }
+        let result = child.wait_with_output().unwrap();
+        assert!(String::from_utf8_lossy(&result.stderr).contains("sign-in was cancelled"));
+        assert_eq!(fs::read_to_string(&path).unwrap(), raw);
+        assert!(!dir.path().join("youtube.json.d/connection.json").exists());
+    }
+}
+
+#[test]
 fn signing_in_keeps_the_token_outside_any_project() {
     use std::io::{BufRead, BufReader, Read, Write};
     use std::os::unix::fs::PermissionsExt;
@@ -1494,7 +1554,7 @@ fn signing_in_keeps_the_token_outside_any_project() {
     let secret = dir.path().join("youtube.json");
     fs::write(
         &secret,
-        r#"{"client_id":"the client","client_secret":"s3cret"}"#,
+        r#"{"client_id":"the client","client_secret":"s3cret","test_only":true}"#,
     )
     .unwrap();
     fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
@@ -1503,14 +1563,43 @@ fn signing_in_keeps_the_token_outside_any_project() {
     let api = format!("http://{}", service.local_addr().unwrap());
     let asked = std::thread::spawn(move || {
         let (mut stream, _) = service.accept().unwrap();
-        let mut request = vec![0u8; 8192];
-        let n = stream.read(&mut request).unwrap();
+        let mut request = Vec::new();
+        let mut reader = BufReader::new(&stream);
+        let mut len = 0;
+        loop {
+            let mut head = String::new();
+            reader.read_line(&mut head).unwrap();
+            request.extend(head.as_bytes());
+            if head == "\r\n" {
+                break;
+            }
+            if let Some(s) = head.to_lowercase().strip_prefix("content-length:") {
+                len = s.trim().parse().unwrap()
+            }
+        }
+        let mut bytes = vec![0; len];
+        reader.read_exact(&mut bytes).unwrap();
+        request.extend(bytes);
+        let n = request.len();
         let body = r#"{"access_token":"a","refresh_token":"kept-for-later"}"#;
         let reply = format!(
             "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
             body.len()
         );
         stream.write_all(reply.as_bytes()).unwrap();
+        drop(stream);
+        let (mut lookup, _) = service.accept().unwrap();
+        let mut reader = BufReader::new(&lookup);
+        let mut header = String::new();
+        while reader.read_line(&mut header).unwrap() > 0 && !header.ends_with("\r\n\r\n") {}
+        assert!(header.starts_with("GET /youtube/v3/channels?"));
+        let body = r#"{"items":[{"id":"myChannel","snippet":{"title":"My channel"}}]}"#;
+        write!(
+            lookup,
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
         String::from_utf8_lossy(&request[..n]).into_owned()
     });
     let mut child = Command::new(env!("CARGO_BIN_EXE_vidni"))
@@ -1538,19 +1627,32 @@ fn signing_in_keeps_the_token_outside_any_project() {
         .expect("an address");
     assert!(address.contains("client_id=the%20client"), "{address}");
     assert!(
-        address.contains("scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube.upload"),
+        address.contains("scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube.force-ssl"),
         "{address}"
     );
     assert!(address.contains("access_type=offline"), "{address}");
     assert!(!address.contains("s3cret"), "{address}");
-    // The browser comes back with a code.
+    assert!(address.contains("code_challenge_method=S256"));
+    let state = address
+        .split("state=")
+        .nth(1)
+        .unwrap()
+        .split('&')
+        .next()
+        .unwrap()
+        .trim();
+    // The browser comes back with the nonce and a code.
     let mut browser = std::net::TcpStream::connect(back.trim_start_matches("http://")).unwrap();
     browser
-        .write_all(b"GET /?code=4%2Fthe-code&scope=x HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        .write_all(
+            format!("GET /?code=4%2Fthe-code&state={state} HTTP/1.1\r\nHost: localhost\r\n\r\n")
+                .as_bytes(),
+        )
         .unwrap();
     let mut page = String::new();
     browser.read_to_string(&mut page).unwrap();
-    assert!(page.contains("vidni is signed in."), "{page}");
+    assert!(page.contains("Google sign-in succeeded."), "{page}");
+    assert!(page.contains("Return to Vidni"), "{page}");
     let out = child.wait_with_output().unwrap();
     assert!(
         out.status.success(),
@@ -1560,6 +1662,7 @@ fn signing_in_keeps_the_token_outside_any_project() {
     // The code was exchanged, with the client's secret, for a token …
     let exchange = asked.join().unwrap();
     assert!(exchange.starts_with("POST /token "), "{exchange}");
+    assert!(exchange.contains("code_verifier="));
     assert!(exchange.contains("code=4%2Fthe-code"), "{exchange}");
     assert!(exchange.contains("client_secret=s3cret"), "{exchange}");
     assert!(
@@ -1571,6 +1674,7 @@ fn signing_in_keeps_the_token_outside_any_project() {
         serde_json::from_str(&fs::read_to_string(&secret).unwrap()).unwrap();
     assert_eq!(kept["refresh_token"], "kept-for-later");
     assert_eq!(kept["client_id"], "the client");
+    assert_eq!(kept["account"]["channel"]["id"], "myChannel");
     assert_eq!(
         fs::metadata(&secret).unwrap().permissions().mode() & 0o777,
         0o600
@@ -1586,4 +1690,150 @@ fn signing_in_keeps_the_token_outside_any_project() {
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("there are no YouTube credentials in"), "{err}");
     assert!(err.contains("docs/upload.md"), "{err}");
+}
+
+#[test]
+fn youtube_playlists_belong_to_the_selected_channel_and_disconnect_revokes_its_grant() {
+    use serde_json::json;
+    use std::io::{BufRead, BufReader, Read, Write};
+    use std::os::unix::fs::PermissionsExt;
+    use std::process::Stdio;
+    let temp = tempfile::tempdir().unwrap();
+    let secret = temp.path().join("youtube.json");
+    let channel = json!({"id":"myChannel","title":"My channel"});
+    fs::write(&secret,json!({"client_id":"dummy","client_secret":"dummy","refresh_token":"fixture-refresh-token","test_only":true,
+        "account":{"channel":channel}}).to_string()).unwrap();
+    fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
+    let service = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let api = format!("http://{}", service.local_addr().unwrap());
+    let handle = std::thread::spawn(move || {
+        let mut requests = vec![];
+        for socket in service.incoming() {
+            let mut stream = socket.unwrap();
+            let mut reader = BufReader::new(&stream);
+            let mut line = String::new();
+            reader.read_line(&mut line).unwrap();
+            let mut size = 0;
+            loop {
+                let mut field = String::new();
+                if reader.read_line(&mut field).unwrap() == 0 || field == "\r\n" {
+                    break;
+                }
+                if let Some(n) = field.to_lowercase().strip_prefix("content-length:") {
+                    size = n.trim().parse().unwrap()
+                }
+            }
+            let mut body = vec![0; size];
+            reader.read_exact(&mut body).unwrap();
+            let playlist = |id: &str| json!({"id":id,"snippet":{"channelId":"myChannel","title":"Classroom"},"status":{"privacyStatus":"private"}});
+            let reply=if line.starts_with("POST /token "){
+                json!({"access_token":"dummy-token"})
+            }else if line.starts_with("GET /youtube/v3/channels?"){
+                json!({"items":[{"id":"myChannel","snippet":{"title":"My channel"}}]})
+            }else if line.starts_with("POST /youtube/v3/playlists?"){
+                let incoming:serde_json::Value=serde_json::from_slice(&body).unwrap();
+                assert_eq!(incoming["status"]["privacyStatus"],"private");
+                assert_eq!(incoming["snippet"]["title"],"My Builds");
+                playlist("PLbuild")
+            }else if line.starts_with("GET /youtube/v3/playlists?"){
+                if line.contains("mine=true"){
+                    if line.contains("pageToken=more"){json!({"items":[playlist("PLshort")]})}
+                    else {json!({"items":[playlist("PLlong")],"nextPageToken":"more"})}
+                }else if line.contains("id=another"){
+                    json!({"items":[{"id":"another","snippet":{"channelId":"someoneElse","title":"Wrong"}}]})
+                }else{
+                    let id=line.split("id=").nth(1).unwrap().split_whitespace().next().unwrap();
+                    json!({"items":[playlist(id)]})
+                }
+            }else{
+                assert!(line.starts_with("POST /revoke "));
+                assert_eq!(body,b"token=fixture-refresh-token");
+                json!({})
+            }.to_string();
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
+                reply.len()
+            )
+            .unwrap();
+            let done = line.starts_with("POST /revoke ");
+            requests.push(line);
+            if done {
+                break;
+            }
+        }
+        requests
+    });
+    let manage = |args: &[&str], input: &str| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_vidni"))
+            .arg("youtube")
+            .args(args)
+            .env("VIDNI_YOUTUBE", &secret)
+            .env("VIDNI_YOUTUBE_API", &api)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
+        let output = child.wait_with_output().unwrap();
+        let text = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(!text.contains("fixture-refresh-token"));
+        (output.status.success(), text)
+    };
+    let (success, lists) = manage(&["playlists"], "");
+    assert!(
+        success && lists.contains("PLlong") && lists.contains("PLshort"),
+        "{lists}"
+    );
+    assert!(!manage(&["create", "My Builds"], "no").0);
+    assert!(manage(&["create", "My Builds"], "My Builds").0);
+    for group in ["long", "short", "build"] {
+        let id = format!("PL{group}");
+        let (ok, text) = manage(&["remember", group, &id], "");
+        assert!(ok, "{text}");
+    }
+    assert!(!manage(&["remember", "long", "another"], "").0);
+    let (_, status) = manage(&["status"], "");
+    for id in ["PLlong", "PLshort", "PLbuild"] {
+        assert!(status.contains(id), "{status}")
+    }
+    assert!(manage(&["disconnect"], "disconnect").0);
+    let requests = handle.join().unwrap();
+    assert_eq!(
+        requests
+            .iter()
+            .filter(|r| r.starts_with("POST /youtube/v3/playlists?"))
+            .count(),
+        1
+    );
+    let saved = fs::read_to_string(secret).unwrap();
+    assert!(!saved.contains("fixture-refresh-token") && !saved.contains("myChannel"));
+}
+
+#[test]
+fn assistant_cannot_manage_a_youtube_account() {
+    for args in [
+        ["youtube", "status"],
+        ["youtube", "connect"],
+        ["youtube", "disconnect"],
+        ["upload", "--login"],
+    ] {
+        let result = Command::new(env!("CARGO_BIN_EXE_vidni"))
+            .args(args)
+            .env("VIDNI_ASSISTANT", "1")
+            .output()
+            .unwrap();
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("an assistant never uploads"));
+    }
 }

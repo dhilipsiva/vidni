@@ -256,10 +256,21 @@ fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<String>
                 first.lines().next().unwrap_or_default(),
                 length
             ));
-            let (headers, body) = match n % 3 {
+            let (headers, body) = match n {
                 0 => (String::new(), r#"{"access_token":"t"}"#),
-                1 => (format!("Location: {session}\r\n"), ""),
-                _ => (String::new(), r#"{"id":"vid123"}"#),
+                1 => (
+                    String::new(),
+                    r#"{"items":[{"id":"ch","snippet":{"title":"Channel"}}]}"#,
+                ),
+                2 => (format!("Location: {session}\r\n"), ""),
+                3 => (String::new(), r#"{"id":"vid123"}"#),
+                4 => (
+                    String::new(),
+                    r#"{"items":[{"id":"vid123","snippet":{"channelId":"ch"},"status":{"privacyStatus":"private","uploadStatus":"processed"}}]}"#,
+                ),
+                5 => (String::new(), "{}"),
+                6 => (String::new(), r#"{"items":[]}"#),
+                _ => (String::new(), r#"{"snippet":{"status":"serving"}}"#),
             };
             let reply = format!(
                 "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n{headers}Connection: close\r\n\r\n{body}",
@@ -299,7 +310,7 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
     let secret = work.path().join("youtube.json");
     fs::write(
         &secret,
-        r#"{"client_id":"c","client_secret":"s","refresh_token":"r"}"#,
+        r#"{"client_id":"c","client_secret":"s","refresh_token":"r","test_only":true,"account":{"channel":{"id":"ch","title":"Channel"}}}"#,
     )
     .unwrap();
     fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
@@ -309,6 +320,7 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
         command
             .arg("upload")
             .arg(dir)
+            .args(["--made-for-kids", "false"])
             .args(args)
             .env("VIDNI_YOUTUBE", &secret)
             .env("VIDNI_YOUTUBE_API", api)
@@ -339,7 +351,7 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
     for typed in ["", "yes\n", "long\n"] {
         let (code, out, err) = upload(&["--cut", "long"], typed, nobody, &[]);
         assert_eq!(code, Some(1), "{typed:?}: {out}{err}");
-        assert!(out.contains("  release  long-r1\n"), "{out}");
+        assert!(out.contains("\"release\": \"long-r1\""), "{out}");
         assert!(
             out.contains("type the release's name to upload it"),
             "{out}"
@@ -350,7 +362,7 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
 
     // The name typed: a token, a session, the file; and the upload is
     // recorded with its release.
-    let (api, requests) = made_up_youtube(3);
+    let (api, requests) = made_up_youtube(8);
     let (code, out, err) = upload(&["--cut", "long"], "long-r1\n", &api, &[]);
     assert_eq!(code, Some(0), "{out}{err}");
     assert!(
@@ -359,18 +371,23 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
         )),
         "{out}"
     );
-    let sent: Vec<String> = requests.iter().take(3).collect();
+    let sent: Vec<String> = requests.iter().take(8).collect();
     assert!(sent[0].starts_with("POST /token "), "{sent:?}");
     assert!(
-        sent[1].starts_with(
-            "POST /upload/youtube/v3/videos?uploadType=resumable&part=snippet,status "
+        sent[2].starts_with(
+            "POST /upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=false "
         ),
         "{sent:?}"
     );
     assert_eq!(
-        sent[2],
+        sent[3],
         format!("PUT /upload/session/1 HTTP/1.1 ({size} bytes)")
     );
+    assert!(sent[1].starts_with("GET /youtube/v3/channels?"));
+    assert!(sent[4].starts_with("GET /youtube/v3/videos?"));
+    assert!(sent[5].starts_with("POST /upload/youtube/v3/thumbnails/set?"));
+    assert!(sent[6].starts_with("GET /youtube/v3/captions?"));
+    assert!(sent[7].starts_with("POST /upload/youtube/v3/captions?"));
     let listed = flow::ok(dir, &["published"]);
     assert!(
         listed.contains("long-r1") && listed.contains("/watch/vid123"),

@@ -1218,7 +1218,7 @@ fn export(plan: &Plan, dir: &Path, record: &Record) -> Result<Exports, String> {
                 images.push(name);
             }
         }
-        if profile.id == "instagram-reels" {
+        if matches!(profile.id.as_str(), "instagram-reels" | "youtube-shorts") {
             let cover = crate::export::cover(
                 publish::title(project, &profile.id),
                 project.meta.subtitle.as_deref().unwrap_or_default(),

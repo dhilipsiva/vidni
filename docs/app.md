@@ -2,6 +2,8 @@
 
 `vidni-app` is vidni in a window. It does nothing the command line can't: every action is a `vidni` command, run for you, and the app's own help lists each with the command that does the same.
 
+The **Distribution** tab connects one YouTube channel, previews the exact approved export and lets you select copy, a thumbnail, captions, a playlist and visibility. Review the [setup, permissions and recovery guide](upload.md) before using it. The equivalent commands are `vidni youtube` and `vidni upload`.
+
 **Status:** the app is being built (milestone P7 of [TODO.md](../TODO.md)). This page describes what is there.
 
 ## Running it

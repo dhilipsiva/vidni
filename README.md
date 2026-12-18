@@ -9,7 +9,7 @@ You write one `vidni.toml` per video. From it, vidni renders:
 - captions, chapters and thumbnails
 - an upload folder for each platform
 
-You draft with a synthetic voice, then finish with your own recorded voice.
+You draft with a synthetic voice, then finish with your own recorded voice. Once you approve a cut, you can [publish it to YouTube](docs/upload.md) from **Distribution** or with the CLI.
 
 vidni has one Rust core and two front ends: the `vidni` command line and a native desktop app built with egui. Every step works without an LLM.
 

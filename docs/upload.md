@@ -1,62 +1,84 @@
-# Uploading to YouTube
+# Publish from Vidni
 
-vidni uploads nothing by itself. A release is built into a folder, and you upload it by hand ([platforms.md](platforms.md)). `vidni upload` is there for someone who would rather have vidni send a release to YouTube: it is off until you set it up, and it asks before each upload.
+Record and render whenever you have time. After watching and listening to a finished cut, approve that cut, then open **Distribution** in the desktop app. Rendering and approval stay local. Connecting to YouTube is optional. The [platform folders](platforms.md) still work for a manual upload.
 
-> **No live upload has been made with this command.** It was written against YouTube's published Data API, and its tests run against a made-up API on the test's own machine: the sign-in, the upload's two requests, and what is said when the service refuses. Until someone has uploaded with it for real, expect that something may not fit, and check your channel after the first upload.
+This integration has been tested with a local YouTube simulator. A live upload on a creator's account has not been verified.
 
-## What it does
+## Connect one channel
 
-```console
-$ vidni upload --cut long
-to upload to YouTube, as private:
-  release  long-r2
-  file     out/youtube/long/long.mp4 (48.2 MB)
-  title    The LLM drafts, the engine decides
-type the release's name to upload it, or anything else to stop:
-long-r2
-long: long-r2 is on YouTube, private, at https://youtu.be/…
-  it is recorded in published.json; captions and the thumbnail are added by hand, from the upload's folder
+1. In the [Google Cloud API Library](https://console.cloud.google.com/apis/library/youtube.googleapis.com), enable **YouTube Data API v3** in the same project as your OAuth client. Configure the consent screen and add your account as a test user if the app is in testing.
+2. Create an OAuth client of type **Desktop app**. Download its JSON file to a private folder outside your projects. Do not commit or share it.
+3. In **Distribution**, enter the file's local path. In the course's private Studio, use the file chooser in **Publish**. If you already saved Google's download as `~/.config/vidni/youtube.json`, leave the field empty. Choose **Connect YouTube** and follow the Google link in your system browser on this computer. Select the intended channel. The session expires after four minutes.
+4. Check the channel name and ID in Vidni. Use **Refresh playlists** to fetch your playlists. The channel and the playlist must match when you submit a release.
+
+The CLI can import the same client. The first command prints the browser link.
+
+```sh
+vidni youtube connect --client ~/Downloads/my-desktop-client.json
+vidni youtube playlists
+vidni youtube remember long LONG_PLAYLIST_ID
+vidni youtube remember short SHORTS_PLAYLIST_ID
 ```
 
-- **What goes up is a release:** the cut's newest approved build, as `vidni final` delivered it to `out/youtube/<cut>/`. A cut with no release, or whose delivered file isn't the approved one, is refused.
-- **You confirm each upload** by typing the release's name. Anything else stops it, and nothing is sent.
-- **It goes up private** unless you say `--privacy unlisted` or `--privacy public`. Look at it on YouTube, and change its visibility there.
-- **The title, description and tags** are the ones in the upload's `metadata.md`, from `[publish]` in `vidni.toml`.
-- **It is recorded** in `published.json` with its release, as `vidni published` would record it, so `vidni where` and the next `UPLOAD.md` know of it.
-- **A release is uploaded once.** A second `vidni upload` of the same release to the same platform is refused.
-- **A 9:16 cut for Shorts** is `vidni upload --cut vertical --platform youtube-shorts`.
-- **Not uploaded:** the captions and the thumbnail. Add them in YouTube Studio from the upload's folder, as its `metadata.md` says.
-- **An assistant can't run it** ([assistant.md](assistant.md)).
+With the Google Desktop JSON already at `~/.config/vidni/youtube.json`, run `vidni youtube connect` without `--client`. The file must be readable only by you. On Linux, use `chmod 600 ~/.config/vidni/youtube.json` if needed. Vidni reads the `installed` section directly. Leave the download intact and disconnect before changing clients.
 
-## Setting it up
+If you already configured an older upload-only client, run `vidni upload --login` to authorize the updated connection. The old owner-only JSON format with `client_id` and `client_secret` still works. Google may expire testing credentials. Reconnect with the same channel to resume a job.
 
-YouTube lets a program upload for you only through an OAuth client that you have registered with Google. vidni has none of its own: you make yours, and it stays on your machine.
+### Google sign-in succeeds but the channel check fails
 
-1. **Make an OAuth client.** In the [Google Cloud console](https://console.cloud.google.com/), make a project, enable the **YouTube Data API v3**, and under **Credentials** create an **OAuth client ID** of the type **Desktop app**. On the consent screen, add yourself as a test user.
-2. **Put its ID and secret in a file outside any project,** readable by you alone:
+If Vidni shows `channels failed (HTTP 403, accessNotConfigured)` or `SERVICE_DISABLED`, open [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com). Check that the selected project matches `installed.project_id` in your Desktop JSON. Click **Enable** if available. Wait a few minutes, then choose **Connect YouTube** again with the same client. Vidni saves a new connection only after YouTube confirms the channel.
 
-   ```sh
-   mkdir -p ~/.config/vidni
-   cat > ~/.config/vidni/youtube.json <<'JSON'
-   { "client_id": "….apps.googleusercontent.com", "client_secret": "…" }
-   JSON
-   chmod 600 ~/.config/vidni/youtube.json
-   ```
+If the page already shows **Manage**, confirm the project selection and check for project restrictions in Google Cloud. [Google's 403 error reference](https://developers.google.com/youtube/data/reference/rest/v3/core_errors) lists other causes, including a project pending deletion. Keep your credentials and tokens private.
 
-   `VIDNI_YOUTUBE` names another file. vidni refuses one that is inside the project, or that others on the machine can read.
-3. **Sign in:**
+## Review a release
 
-   ```sh
-   vidni upload --login
-   ```
+- Open the approved cut, play the final recording and check the thumbnail. The full video uses the clean export with a separate timed caption track when available. Shorts have captions drawn into the picture. A new Short export includes a vertical cover.
+- Edit title, description, measured chapters, tags, caption language and thumbnail. Choose the audience and check the disclosure for realistic altered or synthetic content. Subscriber notification requests start off.
+- Select a playlist or leave it empty. Remembering a playlist saves its ID for `long`, `short` or `build` on this channel. You can override that choice on a single cut. To create one, set its name and privacy and perform the separate **Create** action. New playlists default to private. A public playlist can expose an unlisted video.
+- Save details locally at any time before upload. Edits do not change the release, the script or the video.
+- Choose private, unlisted, public or a one-time schedule. The web form uses your browser's local time zone. Desktop and CLI accept an RFC 3339 time with an explicit offset. For scheduling, choose private and supply a future time more than one minute away. YouTube schedules eligible videos that have never been published. The computer can be offline once YouTube confirms the schedule. [Scheduling rules](https://developers.google.com/youtube/data/reference/rest/v3/videos)
+- Confirm the picture and listen-through, type the release name and upload. Each full video and Short has its own confirmation. Keep Vidni open until it reports the result.
 
-   It prints an address. Open it in your browser, choose your channel's account, and allow vidni to upload videos. The browser then comes back to vidni on your own machine, and vidni keeps the token it is given in the same file.
+The first transfer always sets the video to private. Vidni checks processing, adds the selected thumbnail, caption track and playlist entry, then applies the confirmed visibility. The [YouTube upload rules changed in November 2026](https://developers.google.com/youtube/data/revision_history). An unaudited project no longer guarantees private visibility. A Short's custom thumbnail is applied only after processing. Use [YouTube Studio for the related video](https://support.google.com/youtube/answer/14075157) once both videos are available.
 
-To take the permission back, remove vidni's access in your [Google account's connections](https://myaccount.google.com/connections), and delete the file.
+## Use the CLI
 
-## What it asks of YouTube, and what YouTube limits
+Run these commands from a project or pass its path after `upload`. To manage a project outside the current folder, use `vidni youtube --project PATH status`.
 
-- **The permission** is `youtube.upload` alone: vidni can add videos to your channel, and can't read, change or delete anything.
-- **Quota.** An upload costs a large part of a project's daily quota, so a new client can upload a handful of videos a day.
-- **An unverified client's uploads are locked private** by YouTube until the client has passed its audit. That is YouTube's rule for every API client, and one more reason vidni uploads as private.
-- **When YouTube refuses,** vidni says what it said, and records nothing as published.
+```sh
+vidni approve --cut long
+vidni upload --cut long --preview > /tmp/long-form.json
+# Edit the JSON in your editor, then save or submit that form.
+vidni upload --cut long --form /tmp/long-form.json --save
+vidni upload --cut long --privacy private
+vidni youtube status
+vidni youtube refresh long-r1
+vidni youtube visibility long-r1 --privacy public
+```
+
+Replace the example release tag with the exact tag Vidni reports. You can also use `--privacy unlisted`, `--schedule 2030-04-11T18:00:00+05:30`, or `--playlist PLAYLIST_ID`. The audience is required. If absent, the CLI prompts before the final confirmation.
+
+```sh
+vidni youtube create "Neuro-Symbolic Builds" --privacy private
+vidni youtube remember build BUILD_PLAYLIST_ID
+vidni upload --cut short --platform youtube-shorts
+```
+
+Creating a playlist asks for its title again and makes a live change. Recording an existing manual upload remains available with `vidni published`. The status commands manage only videos uploaded by this integration.
+
+## Recovery and first live check
+
+1. For your first live check, use a short approved recording that you own. Choose **private**, turn notifications off, omit playlists and verify the channel. Only the channel owner should perform this step.
+2. Check the private video in YouTube Studio, including sound, processing, subtitles and thumbnail. Confirm that Vidni's receipt points to that video. Decide separately whether to change visibility.
+3. A network, processing or quota error leaves a saved job. Use **Resume upload** or `vidni upload --cut long --retry`. Vidni probes a saved [resumable session](https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol) or continues with the saved video ID. A retry checks existing caption and playlist entries. If the session expired, first check Studio for the video. Use `--retry --restart` only after verifying that no upload exists.
+4. If the final visibility request loses its response, refresh the remote status. An upload receipt means YouTube received the video. Confirm its actual visibility before sharing it.
+
+## Privacy and access
+
+Vidni uses YouTube API Services. By connecting, you agree to the [YouTube Terms of Service](https://www.youtube.com/t/terms). The [Google Privacy Policy](https://policies.google.com/privacy) covers Google's handling of data. Vidni uses the [desktop OAuth flow](https://developers.google.com/identity/protocols/oauth2/native-app) with PKCE and a temporary loopback callback. The `youtube.force-ssl` permission gives broad management rights. Vidni uses it to identify your channel, read and create playlists, upload media and captions, check processing and manage visibility. It has no delete-video command.
+
+Vidni stores imported client credentials and the refresh token in `~/.config/vidni/youtube.json` by default. When that file is the original Google download, Vidni leaves it unchanged and saves the refresh token, channel and playlist choices in `~/.config/vidni/youtube.json.d/connection.json`. Disconnecting removes that separate connection file. Vidni respects `VIDNI_YOUTUBE`, `VIDNI_CONFIG` and `XDG_CONFIG_HOME`. The sibling `youtube.json.d` directory also holds saved forms and resumable jobs. These files use owner-only permissions on Unix and are not encrypted by Vidni. Protect the account and disk. Keep them outside shared folders and Git. The project records the release and watch URL in `published.json` even before public availability. Treat the project and any exported forms as private.
+
+Choose **Disconnect** or run `vidni youtube disconnect` to revoke the Google grant and clear saved job data and preferences. This clears unfinished session recovery. It leaves the OAuth client configuration, project records, authored copy and YouTube videos in place. You can also manage authorization in [Google security settings](https://myaccount.google.com/permissions). Review existing private or unlisted links before sharing a project.
+
+Assistant sessions cannot connect, approve, upload or change a channel. For a personal setup use one Google API project for this client. Any broader distribution of a shared Google client needs its own consent and compliance review.

@@ -79,6 +79,7 @@ pub enum Tab {
     Record,
     /// Its cuts' platforms and upload folders.
     Export,
+    Distribution,
 }
 
 /// Which build of which cut the preview shows.
@@ -126,6 +127,7 @@ pub struct App {
     pub studio: Option<Studio>,
     /// The export panel, once its tab has been opened.
     pub export: Option<Export>,
+    distribution: Option<crate::distribution::Panel>,
     /// The job that is running, or the last one that ran.
     pub job: Option<Job>,
     /// Whether what the last job changed has been read.
@@ -159,6 +161,7 @@ impl App {
             preview: Preview::default(),
             studio: None,
             export: None,
+            distribution: None,
             job: None,
             taken_in: true,
             frozen: None,
@@ -186,6 +189,7 @@ impl App {
         self.preview = Preview::default();
         self.studio = None;
         self.export = None;
+        self.distribution = None;
         // The same project read again keeps its list open, read afresh.
         if self
             .project
@@ -201,6 +205,7 @@ impl App {
     /// Whether a job is running: one runs at a time.
     pub fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(Job::running)
+            || self.distribution.as_ref().is_some_and(|p| p.busy())
     }
 
     fn start(&mut self, action: &Action, ctx: &egui::Context) {
@@ -228,6 +233,11 @@ impl App {
     /// Draws the app.
     pub fn show(&mut self, ui: &mut egui::Ui) {
         self.poll();
+        if (self.project.is_none() || self.tab != Tab::Distribution)
+            && let Some(panel) = &mut self.distribution
+        {
+            panel.pause()
+        }
         // A cut plays only while its preview is in front.
         if (self.project.is_none() || self.tab != Tab::Preview)
             && let Some(player) = &mut self.preview.player
@@ -246,7 +256,10 @@ impl App {
             ui.set_min_size(ui.available_size());
             ui.horizontal(|ui| {
                 ui.heading("vidni");
-                if ui.button("Projects").clicked() {
+                if ui
+                    .add_enabled(!self.busy(), egui::Button::new("Projects"))
+                    .clicked()
+                {
                     self.project = None;
                 }
                 let help = if self.help { "Hide help" } else { "Help" };
@@ -269,6 +282,7 @@ impl App {
                             ui.selectable_value(&mut self.tab, Tab::Preview, "Preview");
                             ui.selectable_value(&mut self.tab, Tab::Record, "Record");
                             ui.selectable_value(&mut self.tab, Tab::Export, "Export");
+                            ui.selectable_value(&mut self.tab, Tab::Distribution, "Distribution");
                         });
                         match self.tab {
                             Tab::Cuts => self.cuts(ui, &project),
@@ -278,6 +292,13 @@ impl App {
                                 .studio
                                 .get_or_insert_with(|| Studio::open(&project.folder))
                                 .ui(ui),
+                            Tab::Distribution => {
+                                self.distribution
+                                    .get_or_insert_with(|| {
+                                        crate::distribution::Panel::open(&project.folder)
+                                    })
+                                    .ui(ui, &project, self.job.as_ref().is_some_and(Job::running));
+                            }
                             Tab::Export => {
                                 let busy = self.busy();
                                 let asked = self

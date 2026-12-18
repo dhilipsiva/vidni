@@ -56,7 +56,7 @@ These refuse when `VIDNI_ASSISTANT` is set. The assistant asks the person to run
 | `vidni record`, `vidni takes --pick`, `--trim` | The narration is the person's own voice. |
 | `vidni approve` | Approving says "this is what I release". |
 | `vidni cues review` | The person checks synchronized audio and picture and writes `cues.lock`; an assistant cannot verify its own suggestions. |
-| `vidni published` (recording an upload), `vidni upload` | Only the person uploads, and only they know what they uploaded. |
+| `vidni published` (recording an upload), `vidni upload`, `vidni youtube` | Only the person uploads, and only they know what they uploaded. |
 | `vidni backup`, `vidni restore`, `vidni gc`, `vidni setup` | They move and delete what can't be made again. |
 
 - **A changed cut stays changed.** When the assistant's edit regresses a ratified cut, `vidni status` says so, and that is the right outcome. The assistant doesn't work round it: it tells the person which cut changed and why, and the person ratifies again or doesn't.

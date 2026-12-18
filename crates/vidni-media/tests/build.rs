@@ -1366,12 +1366,14 @@ fn each_platform_gets_a_folder_with_the_video_its_metadata_and_its_images() {
     assert_eq!((&warnings.refused, &warnings.warnings), (&vec![], &vec![]));
     assert_eq!(
         names(&dir.join("out/youtube-shorts/short")),
-        ["metadata.md", "short.mp4"]
+        ["cover.png", "metadata.md", "short.mp4"]
     );
     assert_eq!(
         names(&dir.join("out/whatsapp-status/short")),
         ["metadata.md", "short.mp4"]
     );
+    let short_cover = Image::load_png(&dir.join("out/youtube-shorts/short/cover.png")).unwrap();
+    assert_eq!((short_cover.width, short_cover.height), (1080, 1920));
     let reels = dir.join("out/instagram-reels/short");
     assert_eq!(names(&reels), ["cover.png", "metadata.md", "short.mp4"]);
     let shorts = fs::read_to_string(dir.join("out/youtube-shorts/short/metadata.md")).unwrap();
@@ -1461,7 +1463,7 @@ fn a_cut_a_platform_wouldnt_take_isnt_exported_for_it() {
     assert!(dir.join("out/short.mp4").is_file());
     assert_eq!(
         names(&dir.join("out/youtube-shorts/short")),
-        ["metadata.md", "short.mp4"]
+        ["cover.png", "metadata.md", "short.mp4"]
     );
     assert!(!dir.join("out/whatsapp-status").exists());
 }

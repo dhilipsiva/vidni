@@ -45,7 +45,7 @@ Shorts and Reels cover about 15 % of the top and 35 % of the bottom of a video w
 
 ## Does vidni upload my videos?
 
-No. It writes files into `out/` and stops. Uploading is yours ([platforms.md](platforms.md)).
+Only if you [connect YouTube](upload.md) and confirm an approved release. Rendering by itself ends with local files in `out/`. Other destinations still use [manual uploads](platforms.md).
 
 ## Where are my recordings, and are they safe?
 

@@ -79,4 +79,4 @@ These profiles exist, and are off by default. Name one in a cut's `platforms` to
 
 ## Uploads are yours
 
-vidni writes files and uploads nothing. Each release is in `out/`, recorded in `release.json` with the hashes of its files, so you can tell which file you uploaded where.
+Rendering writes local files. Use [Distribution](upload.md) to send an approved YouTube video or Short, or upload the files manually. Each release is in `out/`, recorded in `release.json` with the hashes of its files, so you can tell which file you uploaded where.

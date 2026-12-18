@@ -30,6 +30,7 @@ sha2 = "0.11.1"
 tar = "0.4.44"
 tempfile = "3.27.0"
 vidni-core = { path = "../vidni-core" }
+vidni-distribution = { path = "../vidni-distribution" }
 vidni-media = { path = "../vidni-media" }
 vidni-record = { path = "../vidni-record" }
 

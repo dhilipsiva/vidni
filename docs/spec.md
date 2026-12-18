@@ -921,7 +921,7 @@ Nothing is rendered again, and the cuts stay ratified and approved: a correction
 
 ### Where a cut is published, and where a line is
 
-vidni uploads nothing, so you tell it where a cut went:
+The [YouTube uploader](upload.md) records the URL after the private transfer. For a manual upload, record the address yourself.
 
 ```text
 $ vidni published --cut long --platform youtube --url https://youtu.be/abc
