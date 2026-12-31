@@ -2,7 +2,7 @@
 
 Record and render whenever you have time. After watching and listening to a finished cut, approve that cut, then open **Distribution** in the desktop app. Rendering and approval stay local. Connecting to YouTube is optional. The [platform folders](platforms.md) still work for a manual upload.
 
-This integration has been tested with a local YouTube simulator. A live upload on a creator's account has not been verified.
+This integration is tested with a local YouTube simulator. In December 2026 its maintainer also published four videos with it: two full videos and two Shorts.
 
 ## Connect one channel
 
@@ -52,17 +52,23 @@ vidni upload --cut long --preview > /tmp/long-form.json
 # Edit the JSON in your editor, then save or submit that form.
 vidni upload --cut long --form /tmp/long-form.json --save
 vidni upload --cut long --privacy private
+vidni upload --cut short
 vidni youtube status
 vidni youtube refresh long-r1
 vidni youtube visibility long-r1 --privacy public
 ```
+
+`vidni upload` shows the description and every setting, with the playlist by its name, and says what to type: the release's name, such as `long-r1`. It isn't the video's title. A slip is asked about again, and Enter alone stops with nothing uploaded. If YouTube fails partway, press Enter to try again, or stop and run the same command later: it goes on with the same video.
+
+When it's done, Vidni prints the video's address. With a playlist, the address opens the video in it: `https://www.youtube.com/watch?v=VIDEO&list=PLAYLIST`. `published.json` keeps the same address, and `vidni youtube status` shows it. Anyone with that address can open an unlisted playlist too. For a public video, Vidni also prints pages for sharing it on X, LinkedIn and Reddit, with the link filled in. Nothing is posted until you post it.
+
+Vidni picks `youtube` or `youtube-shorts` by what the cut is made for. `--platform` says otherwise.
 
 Replace the example release tag with the exact tag Vidni reports. You can also use `--privacy unlisted`, `--schedule 2030-04-11T18:00:00+05:30`, or `--playlist PLAYLIST_ID`. The audience is required. If absent, the CLI prompts before the final confirmation.
 
 ```sh
 vidni youtube create "Neuro-Symbolic Builds" --privacy private
 vidni youtube remember build BUILD_PLAYLIST_ID
-vidni upload --cut short --platform youtube-shorts
 ```
 
 Creating a playlist asks for its title again and makes a live change. Recording an existing manual upload remains available with `vidni published`. The status commands manage only videos uploaded by this integration.
@@ -71,7 +77,7 @@ Creating a playlist asks for its title again and makes a live change. Recording 
 
 1. For your first live check, use a short approved recording that you own. Choose **private**, turn notifications off, omit playlists and verify the channel. Only the channel owner should perform this step.
 2. Check the private video in YouTube Studio, including sound, processing, subtitles and thumbnail. Confirm that Vidni's receipt points to that video. Decide separately whether to change visibility.
-3. A network, processing or quota error leaves a saved job. Use **Resume upload** or `vidni upload --cut long --retry`. Vidni probes a saved [resumable session](https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol) or continues with the saved video ID. A retry checks existing caption and playlist entries. If the session expired, first check Studio for the video. Use `--retry --restart` only after verifying that no upload exists.
+3. A network, processing or quota error leaves a saved job. Use **Resume upload**, or run `vidni upload --cut long` again. Vidni probes a saved [resumable session](https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol) or continues with the saved video ID. A retry checks existing caption and playlist entries. If the session expired, first check Studio for the video. Use `--retry --restart` only after verifying that no upload exists.
 4. If the final visibility request loses its response, refresh the remote status. An upload receipt means YouTube received the video. Confirm its actual visibility before sharing it.
 
 ## Privacy and access

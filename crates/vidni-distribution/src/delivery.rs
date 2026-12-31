@@ -1,14 +1,18 @@
 use crate::{
     Event, Form, Package, Report, Result, Visibility,
     account::{authenticated, verify_playlist},
-    api::Api,
+    api::{Api, form},
     io, prepare,
     store::{self, Store},
     youtube::Destination,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::{fs, path::Path, time::Duration};
+use std::{
+    fs,
+    path::Path,
+    time::{Duration, Instant},
+};
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use vidni_core::{published, release};
 
@@ -16,6 +20,8 @@ use vidni_core::{published, release};
 pub struct Publication {
     pub cut: String,
     pub release: String,
+    #[serde(default)]
+    pub title: String,
     pub channel: String,
     pub playlist: String,
     pub updated: String,
@@ -56,6 +62,47 @@ pub struct Submission {
     pub restart: bool,
 }
 
+/// The address that opens a video in its playlist, or the video's own when
+/// it's in none. An address with a playlist in it stays as it is.
+fn listed(url: &str, id: &str, playlist: &str) -> String {
+    if url.is_empty() || playlist.is_empty() || url.contains("list=") {
+        url.to_owned()
+    } else if url == format!("https://youtu.be/{id}") {
+        format!("https://www.youtube.com/watch?v={id}&list={playlist}")
+    } else {
+        format!("{url}?list={playlist}")
+    }
+}
+
+/// Where a public video is shared from: each page opens with the link
+/// filled in, and posts nothing by itself. LinkedIn takes only the link.
+pub fn share(title: &str, url: &str) -> [(&'static str, String); 3] {
+    let page = |base: &str, pairs: &[(&str, &str)]| format!("{base}?{}", form(pairs));
+    [
+        (
+            "X",
+            page(
+                "https://x.com/intent/tweet",
+                &[("text", title), ("url", url)],
+            ),
+        ),
+        (
+            "LinkedIn",
+            page(
+                "https://www.linkedin.com/sharing/share-offsite/",
+                &[("url", url)],
+            ),
+        ),
+        (
+            "Reddit",
+            page(
+                "https://www.reddit.com/submit",
+                &[("url", url), ("title", title)],
+            ),
+        ),
+    ]
+}
+
 impl Visibility {
     pub(crate) fn matches(&self, status: &Value) -> bool {
         let actual = status["publishAt"].as_str().unwrap_or_default();
@@ -76,6 +123,7 @@ impl Job {
             state: Publication {
                 cut: pkg.cut.clone(),
                 release: form.release.clone(),
+                title: form.title.clone(),
                 channel: form.channel.clone(),
                 playlist: form.playlist.clone(),
                 updated: release::now(),
@@ -93,6 +141,14 @@ impl Job {
                 listened: true,
             },
         }
+    }
+    /// The upload as it is told. A job kept by an older Vidni has no title
+    /// of its own, and an address without the playlist.
+    pub(crate) fn told(&self) -> Publication {
+        let mut p = self.state.clone();
+        p.title = self.form.title.clone();
+        p.url = listed(&p.url, &p.video_id, &p.playlist);
+        p
     }
     fn save(&mut self, s: &Store) -> Result<()> {
         self.state.updated = release::now();
@@ -124,7 +180,7 @@ impl Job {
         };
         self.applying = false;
         self.save(s)?;
-        Ok(self.state.clone())
+        Ok(self.told())
     }
 }
 
@@ -240,7 +296,7 @@ fn run(s: &Store, api: &Api, p: &Package, j: &mut Job, report: Report<'_>) -> Re
         })?;
         j.state.bytes = total;
         j.session = None;
-        j.state.url = api.watch(&id);
+        j.state.url = listed(&api.watch(&id), &id, &f.playlist);
         j.state.video_id = id;
         j.state.uploaded = release::now();
         j.state.privacy = "private".into();
@@ -264,12 +320,21 @@ fn run(s: &Store, api: &Api, p: &Package, j: &mut Job, report: Report<'_>) -> Re
     let id = j.state.video_id.clone();
     j.step(s, report, "Checking YouTube processing")?;
     let mut video = api.inspect(&id, &f.channel)?;
+    let began = Instant::now();
     for _ in 0..60 {
         if video["processingDetails"]["processingStatus"] != "processing"
             && video["status"]["uploadStatus"] != "uploaded"
         {
             break;
         }
+        let waited = began.elapsed().as_secs();
+        report(Event::Status {
+            message: format!(
+                "Checking YouTube processing • {}:{:02}",
+                waited / 60,
+                waited % 60
+            ),
+        });
         std::thread::sleep(Duration::from_secs(5));
         video = api.inspect(&id, &f.channel)?;
     }
@@ -397,7 +462,7 @@ fn existing(dir: &Path, release: &str, change: Option<&Visibility>) -> Result<Pu
         return job.finish(&s);
     }
     job.save(&s)?;
-    Ok(job.state)
+    Ok(job.told())
 }
 
 #[cfg(test)]

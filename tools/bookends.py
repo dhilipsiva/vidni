@@ -43,7 +43,7 @@ def write_captions(path,caps):
             rows.append(f"{prefix}{stamp(a,sep)} --> {stamp(b,sep)}\n{words}")
         path.with_suffix(".en."+ext).write_text("\n\n".join(rows)+"\n")
 
-def combine(project,cut,opening,ending,score,film,audio,output,voice="draft",backdrop=None,blank=None,ground="black",drop=0,settle=None,treat="",finished=None):
+def combine(project,cut,opening,ending,score,film,audio,output,voice="draft",backdrop=None,blank=None,ground="black",drop=0,settle=None,treat="",finished=None,last="One imagined evening"):
     """Join the three parts. A `backdrop` is a film as long as the middle that
     shows wherever the review's near-black cards leave it room: each pixel is
     the lighter of the two, so the measured words and highlights stay exact.
@@ -55,7 +55,8 @@ def combine(project,cut,opening,ending,score,film,audio,output,voice="draft",bac
     finished card from that frame, and holds the card before until it, so words change with a clean cut.
     `treat` is any filters for the sound of the middle, in its own time.
     `finished` is Vidni's final build of the middle, to use in place of the review it was
-    confirmed from. It has to be timed exactly as that review."""
+    confirmed from. It has to be timed exactly as that review. `last` names the ending
+    in the chapters of a long cut."""
     full=project/"build/cues/full"
     base=f"{cut}-{voice}.review"
     body=full/(base+".mp4")
@@ -139,7 +140,7 @@ def combine(project,cut,opening,ending,score,film,audio,output,voice="draft",bac
             at,title=line.split(" ",1)
             m,s=map(int,at.split(":"))
             chapters.append([0 if not chapters else lead+m*60+s,title])
-        chapters.append([close,"One imagined evening"])
+        chapters.append([close,last])
         output.with_suffix(".chapters.txt").write_text("".join(f"{int(t)//60}:{int(t)%60:02} {title}\n" for t,title in chapters))
     highlights=[]
     for c in data["emphasis"]:

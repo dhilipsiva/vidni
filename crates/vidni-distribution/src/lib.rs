@@ -10,8 +10,8 @@ mod youtube;
 pub use account::{
     Account, Channel, Playlist, account, connect, create_playlist, disconnect, playlists, remember,
 };
-pub use delivery::{Publication, Submission, deliver, refresh, set_visibility};
-pub use package::{Companion, Form, Package, Visibility, prepare, save};
+pub use delivery::{Publication, Submission, deliver, refresh, set_visibility, share};
+pub use package::{Companion, Form, Package, Visibility, platform, prepare, save};
 use std::path::Path;
 
 pub type Result<T> = std::result::Result<T, String>;

@@ -156,7 +156,7 @@ impl Store {
                     && name.ends_with(".job.json")
                     && let Some(job) = read::<crate::delivery::Job>(&p)?
                 {
-                    items.push(job.state);
+                    items.push(job.told());
                 }
             }
         }

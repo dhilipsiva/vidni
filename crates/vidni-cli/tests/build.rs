@@ -211,10 +211,19 @@ fn a_new_project_drafts_as_it_is() {
     assert!(offline.contains("tour/build/draft/long.mp4: "), "{offline}");
 }
 
-/// A made-up YouTube on this machine: it answers each request with the
-/// next reply, and hands over each request's first line, with the SHA-256
+/// A made-up YouTube on this machine: it answers as many requests as it
+/// is told to, each as YouTube would, and hands over each request's first line, with the SHA-256
 /// of what came with it.
 fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<(String, String)>) {
+    unsteady_youtube(replies, &[])
+}
+
+/// As [`made_up_youtube`], but the requests numbered in `failing` are
+/// answered with an error.
+fn unsteady_youtube(
+    replies: usize,
+    failing: &'static [usize],
+) -> (String, std::sync::mpsc::Receiver<(String, String)>) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -261,24 +270,38 @@ fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<(String
                 ),
                 vidni_core::capture::sha256_hex(&request[head_end.unwrap_or_default()..]),
             ));
-            let (headers, body) = match n {
-                0 => (String::new(), r#"{"access_token":"t"}"#),
-                1 => (
+            let asked = first.lines().next().unwrap_or_default();
+            let is = |start: &str| asked.starts_with(start);
+            let (headers, body) = if is("POST /token") {
+                (String::new(), r#"{"access_token":"t"}"#)
+            } else if is("GET /youtube/v3/channels") {
+                (
                     String::new(),
                     r#"{"items":[{"id":"ch","snippet":{"title":"Channel"}}]}"#,
-                ),
-                2 => (format!("Location: {session}\r\n"), ""),
-                3 => (String::new(), r#"{"id":"vid123"}"#),
-                4 => (
+                )
+            } else if is("POST /upload/youtube/v3/videos") {
+                (format!("Location: {session}\r\n"), "")
+            } else if is("PUT /upload/session/1") {
+                (String::new(), r#"{"id":"vid123"}"#)
+            } else if is("GET /youtube/v3/videos") {
+                (
                     String::new(),
                     r#"{"items":[{"id":"vid123","snippet":{"channelId":"ch"},"status":{"privacyStatus":"private","uploadStatus":"processed"}}]}"#,
-                ),
-                5 => (String::new(), "{}"),
-                6 => (String::new(), r#"{"items":[]}"#),
-                _ => (String::new(), r#"{"snippet":{"status":"serving"}}"#),
+                )
+            } else if is("GET /youtube/v3/captions") {
+                (String::new(), r#"{"items":[]}"#)
+            } else if is("POST /upload/youtube/v3/captions") {
+                (String::new(), r#"{"snippet":{"status":"serving"}}"#)
+            } else {
+                (String::new(), "{}")
+            };
+            let status = if failing.contains(&n) {
+                "503 Service Unavailable"
+            } else {
+                "200 OK"
             };
             let reply = format!(
-                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n{headers}Connection: close\r\n\r\n{body}",
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\n{headers}Connection: close\r\n\r\n{body}",
                 body.len()
             );
             let _ = stream.write_all(reply.as_bytes());
@@ -440,11 +463,31 @@ fn a_finished_video_is_what_gets_uploaded() {
         "{again}"
     );
 
-    // What YouTube is sent is that video, byte for byte.
-    let (api, requests) = made_up_youtube(6);
+    // What YouTube is sent is that video, byte for byte. It fails to say
+    // how the video is, twice: Enter tries again, and `stop` stops.
+    let (api, requests) = unsteady_youtube(8, &[4, 7]);
+    let (code, out, err) = upload(&["--cut", "long"], "long-r1\n\nstop\n", &api);
+    assert_eq!(code, Some(1), "{out}{err}");
+    assert_eq!(
+        out.matches("Press Enter to try again").count(),
+        2,
+        "{out}{err}"
+    );
+    assert!(
+        err.ends_with("vidni: it isn't finished; run this again to carry on\n"),
+        "{err}"
+    );
+    let mut sent: Vec<(String, String)> = requests.iter().take(8).collect();
+    // The same command goes on with that video, and sends it no more.
+    let (api, requests) = made_up_youtube(4);
     let (code, out, err) = upload(&["--cut", "long"], "long-r1\n", &api);
     assert_eq!(code, Some(0), "{out}{err}");
-    let sent: Vec<(String, String)> = requests.iter().take(6).collect();
+    assert!(out.contains("Carrying on with long-r1: "), "{out}");
+    sent.extend(requests.iter().take(4));
+    let files = sent
+        .iter()
+        .filter(|(line, _)| line.starts_with("PUT /upload/"));
+    assert_eq!(files.count(), 1, "{sent:?}");
     let size = fs::metadata(&finished).unwrap().len();
     assert_eq!(
         sent[3],
@@ -454,7 +497,7 @@ fn a_finished_video_is_what_gets_uploaded() {
         )
     );
     assert!(
-        sent[5]
+        sent[11]
             .0
             .starts_with("POST /upload/youtube/v3/thumbnails/set?")
     );
@@ -482,22 +525,24 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
 
     // Anything but the release's name stops it, and nothing is sent:
     // nobody listens where it would have gone.
-    for typed in ["", "yes\n", "long\n"] {
+    for typed in ["", "\n", "stop\n", "yes\n", "long\n"] {
         let (code, out, err) = upload(&["--cut", "long"], typed, nobody, &[]);
         assert_eq!(code, Some(1), "{typed:?}: {out}{err}");
-        assert!(out.contains("\"release\": \"long-r1\""), "{out}");
-        assert!(
-            out.contains("type the release's name to upload it"),
+        assert!(out.contains("Ready to upload long-r1 to YouTube"), "{out}");
+        assert!(out.contains("type long-r1 to upload it"), "{out}");
+        assert_eq!(
+            out.contains("That isn't long-r1"),
+            ["yes\n", "long\n"].contains(&typed),
             "{out}"
         );
         assert_eq!(err, "vidni: nothing was uploaded\n");
     }
     assert!(!dir.join("published.json").exists());
 
-    // The name typed: a token, a session, the file; and the upload is
-    // recorded with its release.
+    // The name typed, here after a slip: a token, a session, the file; and
+    // the upload is recorded with its release.
     let (api, requests) = made_up_youtube(8);
-    let (code, out, err) = upload(&["--cut", "long"], "long-r1\n", &api, &[]);
+    let (code, out, err) = upload(&["--cut", "long"], "The title\nlong-r1\n", &api, &[]);
     assert_eq!(code, Some(0), "{out}{err}");
     assert!(
         out.contains(&format!(
@@ -539,7 +584,7 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
     let refused = |args: &[&str], more: &[(&str, &str)]| {
         let (code, out, err) = upload(args, "long-r1\n", nobody, more);
         assert_eq!(code, Some(1), "{args:?}: {out}");
-        assert!(!out.contains("type the release's name"), "{args:?}: {out}");
+        assert!(!out.contains("to upload it"), "{args:?}: {out}");
         err
     };
     // A cut with no release.

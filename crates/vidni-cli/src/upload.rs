@@ -5,7 +5,7 @@ use distribution::{
 use serde::{Deserialize, Serialize};
 use std::{
     fs,
-    io::{self, BufRead},
+    io::{self, BufRead, IsTerminal, Write},
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -166,8 +166,9 @@ pub struct Options {
     path: PathBuf,
     #[arg(long, required_unless_present = "login")]
     cut: Option<String>,
-    #[arg(long, default_value = "youtube")]
-    platform: String,
+    /// youtube or youtube-shorts. Default: the one the cut is made for.
+    #[arg(long)]
+    platform: Option<String>,
     #[arg(long, conflicts_with = "cut")]
     login: bool,
     /// Read the proposed form as JSON without contacting YouTube.
@@ -187,7 +188,8 @@ pub struct Options {
     playlist: Option<String>,
     #[arg(long,action=clap::ArgAction::Set)]
     made_for_kids: Option<bool>,
-    /// Resume the same private video or retry an unfinished step.
+    /// Resume an unfinished upload. An upload that stopped is resumed
+    /// without this too.
     #[arg(long)]
     retry: bool,
     /// The expired session did not complete (verified in Studio).
@@ -204,6 +206,172 @@ fn report(event: Event) {
         }
     }
 }
+
+/// How an upload is going. In a terminal, a step that is counting is
+/// written over in place. Anywhere else each step is a line, once.
+#[derive(Default)]
+struct Steps {
+    step: String,
+    open: bool,
+}
+impl Steps {
+    fn show(&mut self, event: Event) {
+        let Event::Status { message } = event else {
+            self.end();
+            return report(event);
+        };
+        let step = message.split(" • ").next().unwrap_or_default();
+        if io::stdout().is_terminal() {
+            if step != self.step {
+                self.end();
+            }
+            let mut out = io::stdout();
+            let _ = write!(out, "\r\x1b[2K  {message}");
+            let _ = out.flush();
+            self.open = true;
+        } else if step != self.step {
+            say!("  {step}");
+        }
+        self.step = step.to_owned();
+    }
+    fn end(&mut self) {
+        if self.open {
+            let _ = writeln!(io::stdout());
+            self.open = false;
+        }
+    }
+}
+
+/// What the person types after `question`. None when nobody can: the
+/// input has ended.
+fn ask(question: &str) -> Option<String> {
+    let mut out = io::stdout();
+    let _ = write!(out, "{question} ");
+    let _ = out.flush();
+    let mut typed = String::new();
+    match io::stdin().lock().read_line(&mut typed) {
+        Ok(n) if n > 0 => Some(typed.trim().to_owned()),
+        _ => {
+            let _ = writeln!(out);
+            None
+        }
+    }
+}
+
+/// Whether the person types the name of `release`. A slip is asked about
+/// again, and Enter alone stops.
+fn confirmed(release: &str) -> bool {
+    let mut question = format!(
+        "If you've watched and listened to this final cut, type {release} to upload it. To stop, press Enter:"
+    );
+    loop {
+        match ask(&question).as_deref() {
+            Some(typed) if typed == release => return true,
+            None | Some("" | "stop" | "no") => return false,
+            Some(_) => {
+                question = format!(
+                    "That isn't {release}, so nothing was uploaded. Type {release}, or press Enter to stop:"
+                )
+            }
+        }
+    }
+}
+
+fn yes_or_no(question: &str) -> Option<bool> {
+    loop {
+        match ask(question)?.as_str() {
+            "yes" | "y" => return Some(true),
+            "no" | "n" => return Some(false),
+            _ => {}
+        }
+    }
+}
+
+fn length(seconds: f64) -> String {
+    let whole = seconds.round() as u64;
+    format!("{}:{:02}", whole / 60, whole % 60)
+}
+
+/// A playlist by its name, so that a wrong one is seen. When YouTube
+/// can't say, its ID has to do.
+fn playlist(dir: &Path, account: &Account, channel: &str, id: &str) -> String {
+    if id.is_empty() {
+        return "none".into();
+    }
+    let known = account.defaults.values().find(|p| p.id == id).cloned();
+    known
+        .or_else(|| {
+            let all = distribution::playlists(dir, channel).ok()?;
+            all.into_iter().find(|p| p.id == id)
+        })
+        .map(|p| format!("{} ({id})", p.title))
+        .unwrap_or_else(|| id.to_owned())
+}
+
+/// Everything YouTube will be told, to read before the upload.
+fn review(channel: &str, playlist: &str, p: &Package, f: &Form) {
+    let yes = |value: bool| if value { "yes" } else { "no" }.to_owned();
+    let or = |value: &str, none: &str| if value.is_empty() { none } else { value }.to_owned();
+    let captions = if f.captions {
+        format!("a separate track, in {}", f.language)
+    } else {
+        "no separate track".into()
+    };
+    let visibility = match f.visibility.publish_at.as_str() {
+        "" if f.visibility.privacy == "private" => "private".into(),
+        "" => format!("{}, once everything else has worked", f.visibility.privacy),
+        at => format!("private, then public at {at}"),
+    };
+    // The description comes first: it can be long, and the settings are
+    // what has to be in sight of the question.
+    say!(
+        "\nReady to upload {} to YouTube, with this description:\n",
+        f.release
+    );
+    for line in f.description.lines() {
+        say!("{}", format!("  {line}").trim_end());
+    }
+    say!("\nAnd these settings:\n");
+    for (name, value) in [
+        ("Channel", channel.to_owned()),
+        ("File", format!("{}, {}", p.video, length(p.seconds))),
+        ("Title", f.title.clone()),
+        ("Playlist", playlist.to_owned()),
+        ("Thumbnail", or(&f.thumbnail, "YouTube picks a frame")),
+        ("Captions", captions),
+        ("Tags", or(&f.tags.join(", "), "none")),
+        ("Visibility", visibility),
+        ("Tell subscribers", yes(f.notify)),
+        ("Made for kids", yes(f.audience == Some(true))),
+        ("Altered content", yes(f.altered)),
+    ] {
+        say!("  {name:<18}{value}");
+    }
+}
+
+/// Where an upload is, and where to share it once anyone can watch it.
+fn uploaded(p: &Publication) {
+    say!(
+        "\n{}: {} is on YouTube, {}, at {}",
+        p.cut,
+        p.release,
+        p.stage,
+        p.url
+    );
+    if !p.publish_at.is_empty() {
+        say!("Scheduled for {}", p.publish_at)
+    }
+    if let Some(error) = p.error.as_ref().filter(|_| !p.complete) {
+        say!("It isn't finished: {error}")
+    }
+    if p.complete && p.privacy == "public" {
+        say!("\nTo share it, open one of these. Nothing is posted until you post it.");
+        for (site, page) in distribution::share(&p.title, &p.url) {
+            say!("  {site:<10}{page}");
+        }
+    }
+}
+
 fn input() -> String {
     let mut typed = String::new();
     let _ = io::stdin().lock().read_line(&mut typed);
@@ -213,16 +381,7 @@ fn print(result: Result<Answer>) -> ExitCode {
     match result {
         Ok(answer) => {
             if let Answer::Publication(p) = &answer {
-                say!(
-                    "{}: {} is on YouTube, {}, at {}",
-                    p.cut,
-                    p.release,
-                    p.stage,
-                    p.url
-                );
-                if !p.publish_at.is_empty() {
-                    say!("Scheduled for {}", p.publish_at)
-                }
+                uploaded(p);
             } else {
                 say!(
                     "{}",
@@ -331,9 +490,12 @@ pub fn upload(opts: Options) -> ExitCode {
 fn run(opts: Options) -> Result<Option<Answer>> {
     let dir = directory(&opts.path);
     let cut = opts.cut.as_deref().ok_or("Choose a cut")?;
-    let platform = &opts.platform;
+    let platform = opts
+        .platform
+        .as_deref()
+        .unwrap_or_else(|| distribution::platform(&dir, cut));
     let p = distribution::prepare(&dir, cut, platform)?;
-    let mut f = p.form;
+    let mut f = p.form.clone();
     if let Some(path) = opts.form {
         f = serde_json::from_slice(&fs::read(path).map_err(|e| e.to_string())?)
             .map_err(|e| e.to_string())?;
@@ -364,54 +526,96 @@ fn run(opts: Options) -> Result<Option<Answer>> {
         return perform(&dir, cut, platform, Action::Save { form: f }, &mut report).map(Some);
     }
     f.visibility.check()?;
+    let begun = p.publication.as_ref().filter(|u| !u.complete);
+    let mut retry = opts.retry || begun.is_some();
     if let Some(previous) = published::read(&dir)?
         .of(cut)
-        .find(|u| u.platform == *platform && u.release == f.release)
-        && !opts.retry
+        .find(|u| u.platform == platform && u.release == f.release)
+        && !retry
     {
         return Err(format!(
-            "{} is published on {platform} already, at {}. Use --retry for unfinished steps.",
+            "{} is published on {platform} already, at {}",
             f.release, previous.url
         ));
     }
-    let account = distribution::account(&dir)?
+    let account = distribution::account(&dir)?;
+    let channel = account
         .channel
+        .clone()
         .ok_or("Connect the channel with vidni upload --login")?;
     if f.audience.is_none() {
-        say!("Is this video made for kids? Type yes or no.");
-        f.audience = Some(match input().as_str() {
-            "yes" => true,
-            "no" => false,
-            _ => return Err("Choose an audience".into()),
-        });
+        f.audience =
+            Some(yes_or_no("Is this video made for kids? yes or no:").ok_or("Choose an audience")?);
     }
     f.check()?;
-    say!(
-        "{} ({}) • {} • {:.1} seconds\n{}\n{}",
-        account.title,
-        account.id,
-        p.video,
-        p.seconds,
-        serde_json::to_string_pretty(&f).unwrap(),
-        distribution::NOTICE
-    );
-    say!(
-        "Confirm that you watched and listened to this final cut. Vidni will upload privately, add selected extras, then apply the visibility shown above."
-    );
-    say!("type the release's name to upload it, or anything else to stop:");
-    let confirm = input();
-    if confirm != f.release {
-        return Err("nothing was uploaded".into());
+    match begun {
+        Some(begun) => {
+            say!("\nCarrying on with {}: {}", f.release, f.title);
+            say!("  It stopped at: {}", begun.stage);
+        }
+        None => review(
+            &channel.title,
+            &playlist(&dir, &account, &channel.id, &f.playlist),
+            &p,
+            &f,
+        ),
     }
-    let request = Submission {
-        form: f,
-        confirm,
-        watched: true,
-        listened: true,
-        retry: opts.retry,
-        restart: opts.restart,
-    };
-    perform(&dir, cut, platform, Action::Submit { request }, &mut report).map(Some)
+    say!("\n{}\n", distribution::NOTICE);
+    if !confirmed(&f.release) {
+        return Err(match begun {
+            Some(_) => "stopped; run this again to carry on".into(),
+            None => "nothing was uploaded".into(),
+        });
+    }
+    say!("\nKeep this open. YouTube can take minutes to process a video.");
+    let mut restart = opts.restart;
+    loop {
+        let request = Submission {
+            form: f.clone(),
+            confirm: f.release.clone(),
+            watched: true,
+            listened: true,
+            retry,
+            restart,
+        };
+        let mut steps = Steps::default();
+        let result = perform(&dir, cut, platform, Action::Submit { request }, &mut |e| {
+            steps.show(e)
+        });
+        steps.end();
+        let error = match result {
+            Ok(answer) => return Ok(Some(answer)),
+            Err(error) => error,
+        };
+        // With no upload to go on with, trying again would only repeat it.
+        let mut history = distribution::history(&dir)?.into_iter();
+        if !history.any(|u| u.release == f.release && !u.complete) {
+            return Err(error);
+        }
+        tell!("vidni: {error}");
+        if error.starts_with("Setting thumbnail") {
+            say!(
+                "YouTube takes your own thumbnail only on a verified account: https://www.youtube.com/verify"
+            );
+        }
+        // Only the person can see whether an expired session left a video.
+        restart = error.contains("session expired");
+        let (question, go_on) = if restart {
+            (
+                "Look for this video in YouTube Studio. If it isn't there, type restart to send it again. To stop, press Enter:",
+                "restart",
+            )
+        } else {
+            (
+                "It isn't finished. Press Enter to try again, or type stop:",
+                "",
+            )
+        };
+        if ask(question).as_deref() != Some(go_on) {
+            return Err("it isn't finished; run this again to carry on".into());
+        }
+        retry = true;
+    }
 }
 
 /// A local, single-operation mailbox shared by the desktop and course Studio.

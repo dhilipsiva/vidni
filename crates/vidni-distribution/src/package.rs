@@ -216,6 +216,23 @@ pub(crate) fn verified_video(path: &Path, expected: &str, tag: &str) -> Result<f
     Ok(video)
 }
 
+/// Which of YouTube's two platforms a cut is made for. What is wrong with
+/// the project or the cut is for [`prepare`] to say.
+pub fn platform(dir: &Path, cut: &str) -> &'static str {
+    let short = fs::read_to_string(dir.join("vidni.toml"))
+        .ok()
+        .and_then(|text| validate::check(&text, Some(dir)).ok())
+        .and_then(|project| {
+            let made_for = project.cuts.iter().find(|c| c.id == cut)?.platforms();
+            let has = |id: &str| made_for.iter().any(|p| p == id);
+            Some(has("youtube-shorts") && !has("youtube"))
+        });
+    match short {
+        Some(true) => "youtube-shorts",
+        _ => "youtube",
+    }
+}
+
 pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
     let store = Store::new(dir)?;
     let dir = &store.project;
@@ -391,7 +408,7 @@ pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
         subtitle,
         subtitle_hash,
         saved,
-        publication: job.map(|j| j.state),
+        publication: job.map(|j| j.told()),
     })
 }
 

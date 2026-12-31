@@ -272,7 +272,13 @@ fn failure_after_upload_resumes_same_private_video_before_publication() {
             .count(),
         1
     );
-    assert_eq!(published::read(&s.project).unwrap().uploads.len(), 1);
+    let uploads = published::read(&s.project).unwrap().uploads;
+    assert_eq!(uploads.len(), 1);
+    // The address opens the video in its playlist, wherever it is told.
+    let address = format!("{base}/watch/v1?list=PLfull");
+    assert_eq!(uploads[0].url, address);
+    let told = s.history().unwrap();
+    assert_eq!((&told[0].url, &told[0].title), (&address, &p.form.title));
     assert!(
         !fs::read_to_string(s.project.join("published.json"))
             .unwrap()
@@ -414,4 +420,44 @@ fn rejected_session_keeps_the_form_editable() {
         .unwrap();
     assert_eq!(saved, p.form);
     assert!(published::read(&s.project).unwrap().uploads.is_empty());
+}
+
+#[test]
+fn an_address_opens_the_video_in_its_playlist() {
+    let short = "https://youtu.be/v-1_a";
+    let long = "https://www.youtube.com/watch?v=v-1_a&list=PL1";
+    assert_eq!(listed(short, "v-1_a", "PL1"), long);
+    assert_eq!(listed(long, "v-1_a", "PL1"), long);
+    assert_eq!(listed(short, "v-1_a", ""), short);
+    assert_eq!(listed("", "", "PL1"), "");
+}
+
+#[test]
+fn an_upload_kept_by_an_older_vidni_is_told_with_its_playlist_and_title() {
+    let dir = tempfile::tempdir().unwrap();
+    let (s, p) = package(dir.path());
+    let _lock = s.lock().unwrap();
+    let mut job = Job::new(&p, &p.form, 5);
+    job.state.video_id = "v1".into();
+    job.state.url = "https://youtu.be/v1".into();
+    let mut kept = serde_json::to_value(&job).unwrap();
+    kept["state"].as_object_mut().unwrap().remove("title");
+    store::write(&s.path(&p.form.release, "job"), &kept).unwrap();
+    let told = &s.history().unwrap()[0];
+    assert_eq!(told.url, "https://www.youtube.com/watch?v=v1&list=PLfull");
+    assert_eq!(told.title, p.form.title);
+}
+
+#[test]
+fn sharing_pages_carry_the_whole_link() {
+    let url = "https://www.youtube.com/watch?v=v1&list=PL1";
+    let link = "https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dv1%26list%3DPL1";
+    assert_eq!(
+        share("Rules & models", url).map(|(_, page)| page),
+        [
+            format!("https://x.com/intent/tweet?text=Rules%20%26%20models&url={link}"),
+            format!("https://www.linkedin.com/sharing/share-offsite/?url={link}"),
+            format!("https://www.reddit.com/submit?url={link}&title=Rules%20%26%20models"),
+        ]
+    );
 }

@@ -14,6 +14,8 @@ What changed in each release of vidni, for the people who use it. The format is 
 
 ### Changed
 
+- **`vidni upload` says what to type.** It asks for the release by its name ("type long-r1 to upload it"), asks again after a slip, and shows the settings as a list with the playlist's name, where it printed JSON. Progress stays on one line. When YouTube fails partway, Enter tries again, and the same command run later goes on without `--retry`. `--platform` is no longer needed for a Short.
+- **A video's address opens it in its playlist,** when it was uploaded into one: `https://www.youtube.com/watch?v=…&list=…`, in what `vidni upload` and `vidni youtube` print and in `published.json`.
 - **The AAC encoder no longer substitutes noise** (`-aac_pns 0`). On a sibilant of one narration it made a spike of up to +3.4 dBTP from sound that went in at -2.0, which QA refused and nothing in the project could change. **Every cut encodes to other bytes now:** a draft or a final build made before is built again the next time, and its T2 hashes differ. An approved release stays approved, with the files it delivered; building that cut again gives a new release.
 - **A picture, a terminal session and code are shown whole.** A line with no camera used to show the middle of a picture that wasn't the cut's shape, cut off at the sides or the bottom. It now shows all of it, with the picture's own ground around it, clear of the captions and of the section's label. A draft of such a scene is framed anew.
 - **What the apps cover is measured.** A grid clip was played in the Shorts, Reels and WhatsApp Status apps and read off ([docs/platforms.md](docs/platforms.md)). Reels' right edge is 11 % where it was 6 %, and WhatsApp Status has a zone: 3 % at the top and 7 % at the bottom. A cut for the default platforms is laid out as before; one for Reels or Status alone is laid out again.
@@ -24,6 +26,7 @@ What changed in each release of vidni, for the people who use it. The format is 
 
 ### Added
 
+- **Pages for sharing a public video** on X, LinkedIn and Reddit are printed after an upload, with the link filled in. Nothing is posted by vidni.
 - **`vidni approve --cut ID --finished FILE`** approves a cut with the video that another tool finished from it, with an opening or music for example. That file is measured, kept in `out/`, backed up, and uploaded in place of the cut's own. `release.json` is as before for a release without one.
 - **`swap` on a cut** shows another scene under the same line: a short can have a narrower terminal, or an overlay with fewer parts, where the long cut has its own.
 - **Sheets of every line** among a build's review frames: `lines-01.png` and on, a small frame from the end of each line with its ID.
