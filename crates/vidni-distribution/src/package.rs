@@ -121,6 +121,8 @@ pub struct Package {
     pub sha256: String,
     pub seconds: f64,
     pub thumbnails: BTreeMap<String, String>,
+    /// The caption file and its hash; empty for a finished video, which
+    /// has none.
     pub subtitle: String,
     pub subtitle_hash: String,
     pub form: Form,
@@ -142,6 +144,12 @@ impl Package {
         }
         if !f.thumbnail.is_empty() && !self.thumbnails.contains_key(&f.thumbnail) {
             return Err("Select a thumbnail from the current export".into());
+        }
+        if f.captions && self.subtitle.is_empty() {
+            return Err(
+                "This release's finished video has no caption file: the cut's captions are timed without what was added. Turn captions off, and add a file in YouTube Studio if you have one."
+                    .into(),
+            );
         }
         Ok(())
     }
@@ -258,18 +266,42 @@ pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
         .ok_or("Run vidni final to prepare the YouTube export")?;
     let out = dir.join("out");
     let folder = out.join(platform).join(cut);
-    let output = record
-        .outputs
-        .get(&facts.video)
-        .ok_or("The exported video isn't approved")?;
-    let video = local(&folder, &facts.video)?;
-    verified_video(&video, &output.mp4, &approved.tag)?;
     let language = project.for_cut(selected).meta.language.clone();
-    let subtitle = format!("{cut}.{language}.srt");
-    let srt = local(&out, &subtitle)?;
-    if release::file_hash(&srt)? != record.t1.srt {
-        return Err("The caption file changed after approval".into());
-    }
+    // What is uploaded: the release's finished video when it has one, with
+    // no caption file, or the build's own with its captions.
+    let (sha256, seconds, subtitle, subtitle_hash) = match &approved.finished {
+        Some(finished) if finished.file == facts.video => (
+            finished.sha256.clone(),
+            finished.seconds,
+            String::new(),
+            String::new(),
+        ),
+        Some(_) => {
+            return Err(
+                "The YouTube export isn't of the finished video. Run vidni final to export it again."
+                    .into(),
+            );
+        }
+        None => {
+            let output = record
+                .outputs
+                .get(&facts.video)
+                .ok_or("The exported video isn't approved")?;
+            let fps = record.tools.engine["fps"].as_f64().unwrap_or(30.0);
+            let subtitle = format!("{cut}.{language}.srt");
+            if release::file_hash(&local(&out, &subtitle)?)? != record.t1.srt {
+                return Err("The caption file changed after approval".into());
+            }
+            (
+                output.mp4.clone(),
+                output.frame_count as f64 / fps,
+                subtitle,
+                record.t1.srt.clone(),
+            )
+        }
+    };
+    let video = local(&folder, &facts.video)?;
+    verified_video(&video, &sha256, &approved.tag)?;
     let mut thumbnails = BTreeMap::new();
     for file in fs::read_dir(&folder).map_err(io)? {
         let name = file.map_err(io)?.file_name().to_string_lossy().into_owned();
@@ -295,7 +327,7 @@ pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
     .to_owned();
     let mut description = facts.description;
     if let Some(extra) = store::read::<Companion>(&build.join(format!("{cut}.publishing.json")))?
-        && extra.sha256 == output.mp4
+        && extra.sha256 == sha256
     {
         if !short && extra.group == "build" {
             group = extra.group
@@ -309,8 +341,8 @@ pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
         .unwrap_or_default();
     let fingerprint = digest(&(
         &approved.tag,
-        &output.mp4,
-        &record.t1.srt,
+        &sha256,
+        &subtitle_hash,
         platform,
         &thumbnails,
     ))?;
@@ -323,7 +355,7 @@ pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
         tags: facts.tags,
         playlist,
         thumbnail: thumbnails.keys().next().cloned().unwrap_or_default(),
-        captions: !short,
+        captions: !short && !subtitle.is_empty(),
         language,
         audience: None,
         altered: false,
@@ -347,18 +379,17 @@ pub fn prepare(dir: &Path, cut: &str, platform: &str) -> Result<Package> {
         }
         form = job.form.clone();
     }
-    let fps = record.tools.engine["fps"].as_f64().unwrap_or(30.0);
     Ok(Package {
         form,
         cut: cut.into(),
         platform: platform.into(),
         group,
         video: facts.video,
-        sha256: output.mp4.clone(),
-        seconds: output.frame_count as f64 / fps,
+        sha256,
+        seconds,
         thumbnails,
         subtitle,
-        subtitle_hash: record.t1.srt.clone(),
+        subtitle_hash,
         saved,
         publication: job.map(|j| j.state),
     })

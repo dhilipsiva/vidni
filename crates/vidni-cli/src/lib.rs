@@ -282,6 +282,11 @@ enum Command {
         /// The cut to approve; repeat for more. Default: every cut.
         #[arg(long = "cut", value_name = "ID")]
         cuts: Vec<String>,
+        /// Upload this video in place of the cut's own: its final build
+        /// with more added by another tool, such as an opening or music.
+        /// It is measured and kept. Needs one --cut.
+        #[arg(long, value_name = "FILE")]
+        finished: Option<PathBuf>,
     },
     /// List the platforms each cut is made for, what its final build's QA
     /// and its last export found, and each platform's upload folder; or,
@@ -657,9 +662,19 @@ fn dispatch_one(command: Command) -> ExitCode {
         Command::Final {
             path, cuts, again, ..
         } => by_language(&path, &cuts, true, |cuts| build::finish(&path, cuts, again)),
-        Command::Approve { path, cuts } => {
-            by_language(&path, &cuts, true, |cuts| build::approve(&path, cuts))
-        }
+        Command::Approve {
+            path,
+            cuts,
+            finished,
+        } => match (&finished, cuts.as_slice()) {
+            (Some(_), [] | [_, _, ..]) => {
+                tell!("vidni: --finished is the video of one cut: name it with one --cut");
+                ExitCode::from(2)
+            }
+            _ => by_language(&path, &cuts, true, |cuts| {
+                build::approve(&path, cuts, finished.as_deref())
+            }),
+        },
         Command::Published {
             path,
             cut: Some(cut),

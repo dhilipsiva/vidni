@@ -219,6 +219,28 @@ pub struct Release {
     pub approved: String,
     /// The final build it approves.
     pub build: Record,
+    /// The finished video that is uploaded in place of the build's own
+    /// pictures, when it was approved with one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finished: Option<Finished>,
+}
+
+/// A finished video: a cut's final build with more added by another tool,
+/// such as an opening, music or a picture behind it. vidni measures it and
+/// keeps it, and doesn't make it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Finished {
+    /// Its file in `out/`.
+    pub file: String,
+    pub sha256: String,
+    /// How long it lasts, in seconds.
+    pub seconds: f64,
+}
+
+/// What a cut's finished video is called in `out/`.
+pub fn finished_file(cut: &str) -> String {
+    format!("{cut}.finished.mp4")
 }
 
 /// The layout of `release.json` that this vidni reads and writes.
@@ -344,8 +366,27 @@ pub fn look(project: &Project, cut: &Cut) -> Value {
     look
 }
 
-/// The sources of `cut`, with `clips` as its lines' audio: each line's ID
-/// and clip, in script order.
+/// Every sound a cut is made from, which are what its audio's hash is of:
+/// its lines' `clips`, in script order; then the room, when the build fills
+/// the pauses with it; then the track the project plays.
+pub fn sounds(
+    project: &Project,
+    project_dir: &Path,
+    clips: &[(String, PathBuf)],
+    room: bool,
+) -> Vec<(String, PathBuf)> {
+    let mut sounds = clips.to_vec();
+    if room {
+        sounds.push(("_room".to_string(), project_dir.join(takes::ROOM)));
+    }
+    if let Some(track) = project.music.playing() {
+        sounds.push(("_music".to_string(), project_dir.join(&track.file)));
+    }
+    sounds
+}
+
+/// The sources of `cut`, with `clips` as its [`sounds`]: each one's ID and
+/// file, in order.
 pub fn sources(
     project: &Project,
     project_dir: &Path,
@@ -516,17 +557,29 @@ pub enum Approval {
     Already(Release),
 }
 
-/// Approves `record`, a cut's final build, on `day`: adds its release,
-/// unless the cut's newest release is of the same build.
-pub fn approve(releases: &mut Releases, record: &Record, day: &str) -> Approval {
+/// Approves `record`, a cut's final build, on `day`, with the `finished`
+/// video that is uploaded in its place, if there is one: adds its release,
+/// unless the cut's newest release is of the same build. Another finished
+/// video of the same build is another release; approving with none keeps
+/// the one the release has.
+pub fn approve(
+    releases: &mut Releases,
+    record: &Record,
+    finished: Option<Finished>,
+    day: &str,
+) -> Approval {
     let of_cut = releases.cuts.entry(record.cut.clone()).or_default();
-    if let Some(latest) = of_cut.last().filter(|r| r.build == *record) {
+    if let Some(latest) = of_cut
+        .last()
+        .filter(|r| r.build == *record && (finished.is_none() || r.finished == finished))
+    {
         return Approval::Already(latest.clone());
     }
     let release = Release {
         tag: format!("{}-r{}", record.cut, of_cut.len() + 1),
         approved: day.to_string(),
         build: record.clone(),
+        finished,
     };
     of_cut.push(release.clone());
     Approval::Approved(release)
@@ -556,9 +609,18 @@ pub fn standing(project: &Project, project_dir: &Path, releases: &Releases, cut:
         spoken.cuts.iter().find(|c| c.id == cut.id).unwrap_or(cut),
     );
     let was = &release.build.sources;
-    let now = takes_of(project, project_dir, cut)
-        .ok()
-        .and_then(|clips| sources(project, project_dir, cut, &clips).ok());
+    // A build leaves out a room that it can't use, such as one recorded at
+    // another rate, and telling that takes reading sound. So the cut's
+    // sounds are what was approved if they are with the room or without it.
+    let now = takes_of(project, project_dir, cut).ok().and_then(|clips| {
+        let with = |room| {
+            let sounds = sounds(project, project_dir, &clips, room);
+            sources(project, project_dir, cut, &sounds).ok()
+        };
+        with(true)
+            .filter(|now| now.audio == was.audio)
+            .or_else(|| with(false))
+    });
     let changed: Vec<&'static str> = match &now {
         // A take or a capture is gone or unreadable.
         None => vec!["its takes or captures"],
@@ -702,7 +764,7 @@ mod tests {
     fn releases_are_numbered_per_cut_and_never_repeated() {
         let mut releases = Releases::default();
         let first = record("long", "a");
-        let Approval::Approved(r1) = approve(&mut releases, &first, "2026-11-14") else {
+        let Approval::Approved(r1) = approve(&mut releases, &first, None, "2026-11-14") else {
             panic!("the first approval makes a release");
         };
         assert_eq!(
@@ -711,16 +773,18 @@ mod tests {
         );
         // The same build again is the same release, whatever the day.
         assert_eq!(
-            approve(&mut releases, &first, "2026-12-01"),
+            approve(&mut releases, &first, None, "2026-12-01"),
             Approval::Already(r1.clone())
         );
         // Another cut counts on its own, and a changed build is the next release.
-        let Approval::Approved(short) = approve(&mut releases, &record("short", "a"), "2026-11-15")
+        let Approval::Approved(short) =
+            approve(&mut releases, &record("short", "a"), None, "2026-11-15")
         else {
             panic!("another cut makes its own release");
         };
         assert_eq!(short.tag, "short-r1");
-        let Approval::Approved(r2) = approve(&mut releases, &record("long", "b"), "2026-11-16")
+        let Approval::Approved(r2) =
+            approve(&mut releases, &record("long", "b"), None, "2026-11-16")
         else {
             panic!("a changed build makes the next release");
         };
@@ -731,11 +795,70 @@ mod tests {
     }
 
     #[test]
+    fn a_finished_video_is_a_release_of_its_own_and_stays_with_its_build() {
+        let finished = |sha256: &str| {
+            Some(Finished {
+                file: finished_file("long"),
+                sha256: sha256.into(),
+                seconds: 12.5,
+            })
+        };
+        let build = record("long", "a");
+        let mut releases = Releases::default();
+        let mut approve = |finished| approve(&mut releases, &build, finished, "2026-12-29");
+        let tag = |approval: &Approval| match approval {
+            Approval::Approved(r) => format!("new {}", r.tag),
+            Approval::Already(r) => format!("already {}", r.tag),
+        };
+        // The build alone, and then with its finished video: what is
+        // uploaded has changed, so it is the next release.
+        assert_eq!(tag(&approve(None)), "new long-r1");
+        let with = approve(finished("one"));
+        assert_eq!(tag(&with), "new long-r2");
+        // Approved again as it is, or with nothing said of a finished
+        // video, it stands, and the finished video isn't dropped.
+        for again in [finished("one"), None] {
+            let approval = approve(again);
+            assert_eq!(tag(&approval), "already long-r2");
+            let (Approval::Approved(r) | Approval::Already(r)) = &approval;
+            assert_eq!(r.finished, finished("one"));
+        }
+        // Another finished video of the same build is another release.
+        assert_eq!(tag(&approve(finished("two"))), "new long-r3");
+    }
+
+    #[test]
+    fn a_release_says_nothing_of_a_finished_video_it_doesnt_have() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut releases = Releases::default();
+        approve(&mut releases, &record("long", "a"), None, "2026-12-29");
+        write(dir.path(), &releases).unwrap();
+        // So the file is what it was before there were any, and one from
+        // then is read.
+        let text = fs::read_to_string(dir.path().join(FILE)).unwrap();
+        assert!(!text.contains("finished"), "{text}");
+        assert_eq!(read(dir.path()).unwrap(), releases);
+        let finished = Finished {
+            file: finished_file("long"),
+            sha256: "one".into(),
+            seconds: 12.5,
+        };
+        approve(
+            &mut releases,
+            &record("long", "a"),
+            Some(finished),
+            "2026-12-29",
+        );
+        write(dir.path(), &releases).unwrap();
+        assert_eq!(read(dir.path()).unwrap(), releases);
+    }
+
+    #[test]
     fn releases_round_trip_through_their_file() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(read(dir.path()).unwrap(), Releases::default());
         let mut releases = Releases::default();
-        approve(&mut releases, &record("long", "a"), "2026-11-14");
+        approve(&mut releases, &record("long", "a"), None, "2026-11-14");
         write(dir.path(), &releases).unwrap();
         assert_eq!(read(dir.path()).unwrap(), releases);
         let text = fs::read_to_string(dir.path().join(FILE)).unwrap();

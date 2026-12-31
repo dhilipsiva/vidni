@@ -505,6 +505,22 @@ fn a_command_marked_offline_must_have_no_network() {
 }
 
 #[test]
+fn a_finished_video_is_of_one_cut_that_is_named() {
+    let dir = tempfile::tempdir().unwrap();
+    for cuts in [&[][..], &["--cut", "long", "--cut", "short"]] {
+        let (code, _, err) = vidni_in(
+            dir.path(),
+            &[&["approve", "--finished", "video.mp4"][..], cuts].concat(),
+        );
+        assert_eq!(code, Some(2), "{err}");
+        assert_eq!(
+            err,
+            "vidni: --finished is the video of one cut: name it with one --cut\n"
+        );
+    }
+}
+
+#[test]
 fn approve_exits_2_when_the_releases_cant_be_read() {
     gates::approve_exits_2_when_the_releases_cant_be_read(vidni_without_fonts);
 }

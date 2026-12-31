@@ -163,7 +163,7 @@ fn released() -> Releases {
         },
     };
     let mut releases = Releases::default();
-    release::approve(&mut releases, &record, "2026-11-14");
+    release::approve(&mut releases, &record, None, "2026-11-14");
     releases
 }
 
@@ -375,4 +375,28 @@ fn what_can_be_made_again_is_never_a_take_or_a_frozen_capture() {
         .filter(|(kind, _, _)| *kind == Rebuildable::Capture)
         .count();
     assert_eq!(captures, 3, "its picture and its frames, and the old one");
+}
+
+#[test]
+fn a_releases_finished_video_is_backed_up_and_restored_with_it() {
+    let (root, dir, p, _) = project();
+    let mut releases = released();
+    let build = releases.latest("long").unwrap().build.clone();
+    let finished = release::Finished {
+        file: release::finished_file("long"),
+        sha256: capture::sha256_hex(b"with a song"),
+        seconds: 4.0,
+    };
+    release::approve(&mut releases, &build, Some(finished), "2026-12-29");
+    // Nobody can make it again from the project, so a backup needs it.
+    let made = dir.join("out/long.finished.mp4");
+    fs::write(&made, b"with a song").unwrap();
+    let folder = root.path().join("disk/my-video");
+    let backed = assets::backup(&p, &dir, &[], &releases, &folder).unwrap();
+    assert_eq!((backed.delivered, backed.delivered_copied), (4, 4));
+    assert!(folder.join("releases/long-r2/long.finished.mp4").is_file());
+    fs::remove_file(&made).unwrap();
+    let restored = assets::restore(&p, &dir, &[], &releases, &[folder]).unwrap();
+    assert_eq!((restored.restored, restored.already), (1, 3));
+    assert_eq!(fs::read(&made).unwrap(), b"with a song");
 }

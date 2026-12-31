@@ -268,7 +268,8 @@ pub fn folder(root: &Path, project_dir: &Path) -> Result<PathBuf, String> {
 }
 
 /// The files a release delivered, as they are named in `out/`: each
-/// picture, and the captions in the project's language.
+/// picture, the captions in the project's language, and its finished
+/// video when it has one.
 pub fn delivered(project: &Project, release: &Release) -> Vec<Asset> {
     let build = &release.build;
     let stem = format!("{}.{}", build.cut, project.meta.language);
@@ -292,6 +293,12 @@ pub fn delivered(project: &Project, release: &Release) -> Vec<Asset> {
         files.push(Asset {
             path: format!("{}.chapters.txt", build.cut),
             sha256: chapters.clone(),
+        });
+    }
+    if let Some(finished) = &release.finished {
+        files.push(Asset {
+            path: finished.file.clone(),
+            sha256: finished.sha256.clone(),
         });
     }
     files

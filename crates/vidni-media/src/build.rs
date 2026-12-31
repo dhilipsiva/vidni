@@ -30,12 +30,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use vidni_core::assets;
 use vidni_core::captions;
 use vidni_core::capture::{self, sha256_hex};
 use vidni_core::chapters::{self, Chapter};
 use vidni_core::project::{Aspect, Captions, Cut, Line, Project, Scene, SceneKind};
 use vidni_core::ratify;
-use vidni_core::release::{self, Approval, Output, Record, Sources, T1, Tools, Voice};
+use vidni_core::release::{self, Approval, Finished, Output, Record, Sources, T1, Tools, Voice};
+use vidni_core::takes;
 use vidni_core::theme::{self, Theme};
 use vidni_core::timeline::{self, Clip, Timeline};
 use vidni_core::voices::{self, Pack};
@@ -46,9 +48,6 @@ const LOUDNESS_TOLERANCE: f64 = 1.0;
 
 /// The highest true peak a cut may have, in dBTP.
 const TRUE_PEAK: f64 = -1.0;
-
-/// The room tone the mic check keeps, in the project folder.
-const ROOM: &str = "takes/_room/tone.wav";
 
 /// Counts the changes to what the compositor draws. A change makes every
 /// earlier build's record out of date.
@@ -526,18 +525,11 @@ pub fn plan_with_review<'p>(
         (Captions::Burned, _) | (Captions::Both, Voice::Draft) => vec![(name(""), true)],
         (Captions::Both, Voice::Takes) => vec![(name(""), false), (name(".captioned"), true)],
     };
-    // The pauses of a cut in the creator's voice hold the creator's room,
-    // which is then one of the cut's sounds.
-    let room_file = dir.join(ROOM);
+    // The pauses of a cut in the creator's voice hold the creator's room.
     let room = match voice {
-        Voice::Takes => crate::voice::room(&room_file, timeline.rate),
+        Voice::Takes => crate::voice::room(&dir.join(takes::ROOM), timeline.rate),
         Voice::Draft => None,
     };
-    let mut sounds = clips.clone();
-    if room.is_some() {
-        sounds.push(("_room".to_string(), room_file));
-    }
-    // The track the project plays is one of the cut's sounds too.
     let music = match project.music.playing() {
         None => None,
         Some(track) => {
@@ -555,13 +547,13 @@ pub fn plan_with_review<'p>(
             }
             let file = dir.join(&track.file);
             let samples = crate::voice::track(&file, timeline.rate).map_err(Stop::Failed)?;
-            sounds.push(("_music".to_string(), file));
             Some(crate::voice::Bed {
                 samples,
                 under: project.music.under(),
             })
         }
     };
+    let sounds = release::sounds(project, dir, &clips, room.is_some());
     let sources = release::sources(project, dir, cut, &sounds).map_err(Stop::Failed)?;
     let tools = setup.tools().map_err(Stop::Failed)?;
     let inputs = release::inputs(
@@ -1104,6 +1096,14 @@ fn export(plan: &Plan, dir: &Path, record: &Record) -> Result<Exports, String> {
         found.write(dir, &cut.id)?;
         return Ok(found);
     }
+    // A finished video that was approved with this very build is what is
+    // uploaded, with no caption file: the build's captions are timed
+    // without what was added.
+    let releases = release::read(dir)?;
+    let approved = releases
+        .latest(&cut.id)
+        .filter(|release| release.build == *record)
+        .and_then(|release| Some((release, release.finished.as_ref()?)));
     let mut fonts = Fonts::new();
     let faces = plan.faces.load(&mut fonts)?;
     // The picture with captions drawn in, and the one without.
@@ -1133,10 +1133,31 @@ fn export(plan: &Plan, dir: &Path, record: &Record) -> Result<Exports, String> {
         if folder.is_dir() {
             fs::remove_dir_all(&folder).map_err(made(&folder))?;
         }
-        // The video: the clean master where the platform takes a caption
-        // file, and the picture with its captions in where it doesn't.
-        let takes_file = profile.captions == CaptionStyle::File;
-        let video = picture(!takes_file).ok_or("a cut has a picture")?;
+        // The video: the finished one, or else the clean master where the
+        // platform takes a caption file, and the picture with its captions
+        // in where it doesn't.
+        let takes_file = approved.is_none() && profile.captions == CaptionStyle::File;
+        let video = match approved {
+            Some((release, finished)) => {
+                let held = assets::sha256_of(&out.join(&finished.file)).ok();
+                if held.as_ref() != Some(&finished.sha256) {
+                    let _ = fs::remove_dir(out.join(&profile.id));
+                    refused.push(format!(
+                        "cut {} isn't exported for {}: {}/{} isn't the finished video approved as {}; \
+                         `vidni approve --cut {} --finished <the video>` puts it back",
+                        cut.id,
+                        profile.id,
+                        release::OUT,
+                        finished.file,
+                        release.tag,
+                        cut.id
+                    ));
+                    continue;
+                }
+                finished.file.clone()
+            }
+            None => picture(!takes_file).ok_or("a cut has a picture")?,
+        };
         // Would the platform take it, and play it right?
         if !measured.contains_key(&video) {
             let upload = qa::upload(&out.join(&video), cut.aspect)?;
@@ -1239,6 +1260,7 @@ fn export(plan: &Plan, dir: &Path, record: &Record) -> Result<Exports, String> {
             video: &video,
             captions: &captions,
             images: &images,
+            finished: approved.is_some(),
         };
         let metadata = folder.join("metadata.md");
         fs::write(&metadata, upload.metadata()).map_err(made(&metadata))?;
@@ -1257,14 +1279,13 @@ fn export(plan: &Plan, dir: &Path, record: &Record) -> Result<Exports, String> {
         fs::write(&facts, text).map_err(made(&facts))?;
         warnings.extend(
             upload
-                .problems(plan.timeline.total)
+                .problems(approved.map_or(plan.timeline.total, |(_, video)| video.seconds))
                 .into_iter()
                 .map(|problem| format!("cut {}: {problem}", cut.id)),
         );
     }
     // Each platform's UPLOAD.md: every cut of the project made for it,
     // with its release and where it is published.
-    let releases = release::read(dir)?;
     let published = vidni_core::published::read(dir)?;
     for profile in &profiles {
         let cuts: Vec<&Cut> = project
@@ -1337,16 +1358,90 @@ fn deliver(plan: &Plan, dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Why `video`, a cut's finished video as measured, can't be uploaded in
+/// place of its final build: it isn't the build's shape, or lasts less
+/// than its `seconds`, so it doesn't hold all of it; or one of the cut's
+/// platforms wouldn't take it.
+fn unfit(cut: &Cut, seconds: f64, video: &vidni_core::platforms::Upload) -> Vec<String> {
+    let mut found = Vec::new();
+    let ([w, h], [wide, high]) = (video.size, cut.size());
+    if [w, h] != [wide, high] {
+        found.push(format!("it is {w}x{h}, and the cut is {wide}x{high}"));
+    }
+    // A frame's worth of room, for how each tool rounds a length.
+    if video.duration + 1.0 / FPS < seconds {
+        found.push(format!(
+            "it lasts {:.1} s, less than the {seconds:.1} s of the final build it should hold",
+            video.duration
+        ));
+    }
+    // Of another shape or cut short, it isn't the cut's video, and what
+    // the platforms would say of it doesn't matter.
+    if found.is_empty() {
+        let wanted = cut.platforms();
+        for profile in vidni_core::platforms::all()
+            .iter()
+            .filter(|p| wanted.contains(&p.id))
+        {
+            let reasons = profile.refusals(video);
+            found.extend(
+                reasons
+                    .into_iter()
+                    .map(|why| format!("{}: {why}", profile.id)),
+            );
+        }
+    }
+    found
+}
+
+/// Measures `file`, a finished video of `cut`, and keeps a copy in `out/`.
+/// It is refused when it can't be uploaded in place of `record`'s build.
+fn keep_finished(dir: &Path, cut: &Cut, record: &Record, file: &Path) -> Result<Finished, Stop> {
+    if !file.is_file() {
+        return Err(Stop::refused(format!(
+            "there is no file {}",
+            file.display()
+        )));
+    }
+    let frames = record.outputs.values().map(|o| o.frame_count).max();
+    let seconds = frames.unwrap_or(0) as f64 / FPS;
+    let video = qa::upload(file, cut.aspect)
+        .map_err(|e| Stop::refused(format!("{} isn't a video: {e}", file.display())))?;
+    let reasons = unfit(cut, seconds, &video);
+    if !reasons.is_empty() {
+        return Err(Stop::refused(format!(
+            "{} can't stand for cut {}: {}",
+            file.display(),
+            cut.id,
+            reasons.join("; ")
+        )));
+    }
+    let finished = Finished {
+        file: release::finished_file(&cut.id),
+        sha256: assets::sha256_of(file).map_err(Stop::Failed)?,
+        seconds: video.duration,
+    };
+    let to = dir.join(release::OUT).join(&finished.file);
+    assets::put(file, &to, &finished.sha256).map_err(Stop::Failed)?;
+    Ok(finished)
+}
+
 /// Approves `cut` on `day`: its final build becomes a release in
 /// `release.json`. It is refused unless a final build would be allowed
 /// now, the build on disk is of the cut as it is now and passed QA, and
 /// the files in `out/` are the ones it delivered.
+///
+/// With a `finished` video, the build with more added by another tool,
+/// that is what the release uploads. It is measured, held to the cut and
+/// its platforms, and kept in `out/`; [`exports`] then puts it in the
+/// cut's upload folders, in place of the build's own.
 pub fn approve(
     project: &Project,
     dir: &Path,
     lock: &ratify::Lock,
     cut: &Cut,
     setup: &Setup,
+    finished: Option<&Path>,
     day: &str,
 ) -> Result<Approval, Stop> {
     let refusals = release::refusals(project, dir, lock, cut);
@@ -1410,7 +1505,10 @@ pub fn approve(
         }
     }
     let mut releases = release::read(dir).map_err(Stop::Failed)?;
-    let approval = release::approve(&mut releases, &record, day);
+    let video = finished
+        .map(|file| keep_finished(dir, cut, &record, file))
+        .transpose()?;
+    let approval = release::approve(&mut releases, &record, video, day);
     if matches!(approval, Approval::Approved(_)) {
         release::write(dir, &releases).map_err(Stop::Failed)?;
     }

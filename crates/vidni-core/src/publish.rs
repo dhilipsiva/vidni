@@ -70,6 +70,10 @@ pub struct Upload<'a> {
     pub video: &'a str,
     pub captions: &'a [String],
     pub images: &'a [String],
+    /// Whether the video is a finished one: the build with more added, so
+    /// that nothing happens in it when the build says. Then no time of the
+    /// build's is given for it.
+    pub finished: bool,
 }
 
 impl Upload<'_> {
@@ -82,7 +86,7 @@ impl Upload<'_> {
         if !publish.description.trim().is_empty() {
             parts.push(publish.description.trim().to_string());
         }
-        if self.platform.chapters && !self.chapters.is_empty() {
+        if self.platform.chapters && !self.chapters.is_empty() && !self.finished {
             parts.push(chapters::text(self.chapters).trim_end().to_string());
         }
         if !publish.links.is_empty() {
@@ -104,7 +108,10 @@ impl Upload<'_> {
         if !self.corrections.is_empty() {
             let mut block = vec!["Corrections:".to_string()];
             for (at, on, text) in self.corrections {
-                block.push(format!("{} ({on}): {text}", crate::platforms::clock(*at)));
+                block.push(match self.finished {
+                    true => format!("{on}: {text}"),
+                    false => format!("{} ({on}): {text}", crate::platforms::clock(*at)),
+                });
             }
             parts.push(block.join("\n"));
         }
@@ -155,7 +162,7 @@ impl Upload<'_> {
                         self.images.len()
                     )),
                 }
-                if let Some(hold) = self.cut.end_hold {
+                if let Some(hold) = self.cut.end_hold.filter(|_| !self.finished) {
                     steps.push(format!(
                         "Add an end screen over the last {hold} seconds, where the last picture is held for it."
                     ));
@@ -229,7 +236,7 @@ impl Upload<'_> {
                 self.platform.name
             ));
         }
-        if let Some(hold) = self.cut.end_hold
+        if let Some(hold) = self.cut.end_hold.filter(|_| !self.finished)
             && id == "youtube"
             && duration < END_SCREEN
         {
@@ -421,6 +428,7 @@ youtube-shorts = "vidni in a minute"
             video: &files.0,
             captions: &files.1,
             images: &files.2,
+            finished: false,
         }
     }
 
@@ -588,6 +596,51 @@ youtube-shorts = "vidni in a minute"
             "{caption}"
         );
         assert!(caption.ends_with("#videotools"), "{caption}");
+    }
+
+    #[test]
+    fn a_finished_video_is_given_no_time_of_the_builds() {
+        let mut p = project();
+        p.cuts[0].end_hold = Some(8.0);
+        let youtube = platforms::get("youtube").unwrap();
+        let chapters = [
+            Chapter {
+                start: 0,
+                title: "Intro".into(),
+            },
+            Chapter {
+                start: 14,
+                title: "How".into(),
+            },
+        ];
+        let files = ("long.finished.mp4".to_string(), Vec::new(), Vec::new());
+        let corrections = [(
+            83,
+            "2026-11-20".to_string(),
+            "The rule is line two.".to_string(),
+        )];
+        let mut up = upload(&p, 0, &youtube, &chapters, &files, false);
+        up.corrections = &corrections;
+        // The build's own video has them all.
+        let own = up.metadata();
+        for timed in [
+            "0:14 How",
+            "1:23 (2026-11-20)",
+            "end screen over the last 8 s",
+        ] {
+            assert!(own.contains(timed), "{timed}: {own}");
+        }
+        // In a finished one each would be wrong by what was put before it.
+        up.finished = true;
+        let text = up.metadata();
+        for timed in ["0:14", "1:23", "end screen"] {
+            assert!(!text.contains(timed), "{timed}: {text}");
+        }
+        assert!(
+            text.contains("Corrections:\n2026-11-20: The rule is line two."),
+            "{text}"
+        );
+        assert_eq!(up.problems(20.0), Vec::<String>::new());
     }
 
     #[test]

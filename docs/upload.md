@@ -33,6 +33,7 @@ If the page already shows **Manage**, confirm the project selection and check fo
 ## Review a release
 
 - Open the approved cut, play the final recording and check the thumbnail. The full video uses the clean export with a separate timed caption track when available. Shorts have captions drawn into the picture. A new Short export includes a vertical cover.
+- A cut that another tool finishes, with an opening or music for example, is approved with its finished video: `vidni approve --cut long --finished FILE`. That file is what is uploaded. It has no caption track, and Vidni gives it no chapters, because the cut's own are timed without what was added. Write the chapters into the description yourself, and add a caption file in YouTube Studio if you have one. [What it checks](spec.md#approving-vidni-approve)
 - Edit title, description, measured chapters, tags, caption language and thumbnail. Choose the audience and check the disclosure for realistic altered or synthetic content. Subscriber notification requests start off.
 - Select a playlist or leave it empty. Remembering a playlist saves its ID for `long`, `short` or `build` on this channel. You can override that choice on a single cut. To create one, set its name and privacy and perform the separate **Create** action. New playlists default to private. A public playlist can expose an unlisted video.
 - Save details locally at any time before upload. Edits do not change the release, the script or the video.

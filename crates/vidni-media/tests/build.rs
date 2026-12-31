@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use vidni_core::capture::{self, Source};
 use vidni_core::project::{Cut, Project};
 use vidni_core::ratify::{self, Lock};
-use vidni_core::release::{self, Approval, Record, Voice};
+use vidni_core::release::{self, Approval, Record, Standing, Voice};
 use vidni_core::{spoken, takes, voices};
 use vidni_media::build::{self, Faces, Setup, Step, Stop};
 use vidni_media::capture::Frames;
@@ -575,6 +575,7 @@ fn a_final_build_that_fails_qa_is_kept_back() {
             &lock,
             short,
             &setup(),
+            None,
             "2026-11-14"
         )),
         ["cut short's final build failed QA; `vidni final --cut short` builds it again"]
@@ -589,7 +590,7 @@ fn approving_needs_the_final_build_as_it_was_delivered() {
     let lock = ratified(dir, &p);
     let short = cut(&p, "short");
     let approve = |p: &Project, lock: &Lock| {
-        build::approve(p, dir, lock, cut(p, "short"), &setup(), "2026-11-14")
+        build::approve(p, dir, lock, cut(p, "short"), &setup(), None, "2026-11-14")
     };
     assert_eq!(
         refused(approve(&p, &lock)),
@@ -675,7 +676,15 @@ fn approving_needs_the_final_build_as_it_was_delivered() {
         ..setup()
     };
     assert_eq!(
-        refused(build::approve(&p, dir, &lock, short, &other, "2026-11-14")),
+        refused(build::approve(
+            &p,
+            dir,
+            &lock,
+            short,
+            &other,
+            None,
+            "2026-11-14"
+        )),
         [
             "cut short has changed since its final build (vidni, ffmpeg or the fonts); `vidni final --cut short` builds it again"
         ]
@@ -1077,7 +1086,8 @@ fn a_long_cut_has_a_clean_master_a_captioned_variant_and_its_chapters() {
     };
     build::final_build(&p, dir, &lock, long, &setup(), &mut watch).unwrap();
     assert_eq!(steps, ["kept"]);
-    let release = match build::approve(&p, dir, &lock, long, &setup(), "2026-11-14").unwrap() {
+    let release = match build::approve(&p, dir, &lock, long, &setup(), None, "2026-11-14").unwrap()
+    {
         vidni_core::release::Approval::Approved(release) => release,
         other => panic!("{other:?}"),
     };
@@ -1091,7 +1101,15 @@ fn a_long_cut_has_a_clean_master_a_captioned_variant_and_its_chapters() {
     );
     // A list that is gone from out is missed.
     fs::remove_file(dir.join("out/long.chapters.txt")).unwrap();
-    let reasons = refused(build::approve(&p, dir, &lock, long, &setup(), "2026-11-14"));
+    let reasons = refused(build::approve(
+        &p,
+        dir,
+        &lock,
+        long,
+        &setup(),
+        None,
+        "2026-11-14",
+    ));
     assert!(
         reasons[0].starts_with("out/long.chapters.txt isn't the file"),
         "{reasons:?}"
@@ -1222,6 +1240,29 @@ fn a_track_from_the_library_plays_under_the_narration_and_is_one_of_its_sounds()
     )
     .unwrap();
     assert_ne!(again.inputs, before);
+}
+
+#[test]
+fn a_cut_with_a_room_and_a_track_stands_once_it_is_approved() {
+    let (dir, _) = drafted(PROJECT);
+    let dir = dir.path();
+    let p = project(dir, &with_music(PROJECT, &music(dir), false));
+    record_takes(dir, &p, None);
+    let lock = ratified(dir, &p);
+    let short = cut(&p, "short");
+    let room = dir.join(takes::ROOM);
+    fs::create_dir_all(room.parent().unwrap()).unwrap();
+    // A room the build fills the pauses with, and then a silent one, which
+    // it can't use and leaves out.
+    for (level, tag) in [(0.001, "short-r1"), (0.0, "short-r2")] {
+        fs::copy(clip(dir, "room.wav", level, false), &room).unwrap();
+        build::final_build(&p, dir, &lock, short, &setup(), &mut quiet()).unwrap();
+        build::approve(&p, dir, &lock, short, &setup(), None, "2026-12-29").unwrap();
+        assert_eq!(
+            release::standing(&p, dir, &release::read(dir).unwrap(), short),
+            Standing::Current(tag.into())
+        );
+    }
 }
 
 #[test]
@@ -1466,4 +1507,142 @@ fn a_cut_a_platform_wouldnt_take_isnt_exported_for_it() {
         ["cover.png", "metadata.md", "short.mp4"]
     );
     assert!(!dir.join("out/whatsapp-status").exists());
+}
+
+/// What ffmpeg makes of `video` with the options `before` it is read and
+/// `after`: another tool's work on a cut's final build.
+fn remade(video: &Path, to: PathBuf, before: &[&str], after: &[&str]) -> PathBuf {
+    let done = std::process::Command::new("ffmpeg")
+        .args(["-v", "error", "-y"])
+        .args(before)
+        .arg("-i")
+        .arg(video)
+        .args(after)
+        .arg(&to)
+        .status()
+        .unwrap();
+    assert!(done.success(), "{}", to.display());
+    to
+}
+
+#[test]
+fn a_finished_video_is_measured_kept_and_exported_in_place_of_the_builds_own() {
+    let (dir, p) = drafted(PROJECT);
+    let dir = dir.path();
+    record_takes(dir, &p, None);
+    let lock = ratified(dir, &p);
+    let short = cut(&p, "short");
+    let record = build::final_build(&p, dir, &lock, short, &setup(), &mut quiet()).unwrap();
+    build::exports(&p, dir, short, &setup()).unwrap();
+    let approve =
+        |file: Option<&Path>| build::approve(&p, dir, &lock, short, &setup(), file, "2026-12-29");
+    let build = dir.join("out/short.mp4");
+    let elsewhere = tempfile::tempdir().unwrap();
+    let make = |name: &str, before: &[&str], after: &[&str]| {
+        remade(&build, elsewhere.path().join(name), before, after)
+    };
+
+    // What can't stand for the cut is refused with why, and nothing of it
+    // is kept or approved.
+    let cases = [
+        (
+            make("small.mp4", &[], &["-vf", "scale=720:1280", "-c:a", "copy"]),
+            "it is 720x1280, and the cut is 1080x1920",
+        ),
+        (
+            make("cut-off.mp4", &[], &["-t", "1", "-c", "copy"]),
+            "s of the final build it should hold",
+        ),
+        (
+            make("faint.mp4", &[], &["-af", "volume=-20dB", "-c:v", "copy"]),
+            "youtube-shorts: its loudness is -3",
+        ),
+        (
+            make("mute.mp4", &[], &["-an", "-c:v", "copy"]),
+            "youtube-shorts: its audio is none, not AAC",
+        ),
+        (dir.join("vidni.md"), "there is no file "),
+        (dir.join("card.html"), "isn't a video: "),
+    ];
+    for (file, why) in &cases {
+        let reasons = refused(approve(Some(file)));
+        assert!(
+            reasons.len() == 1 && reasons[0].contains(why),
+            "{why}: {reasons:?}"
+        );
+    }
+    assert!(!dir.join("out/short.finished.mp4").exists());
+    assert!(!dir.join("release.json").exists());
+
+    // The build twice over: all of it, and more after it.
+    let twice = make("twice.mp4", &["-stream_loop", "1"], &["-c", "copy"]);
+    let Approval::Approved(first) = approve(Some(&twice)).unwrap() else {
+        panic!("the first approval makes a release");
+    };
+    assert_eq!((first.tag.as_str(), &first.build), ("short-r1", &record));
+    let finished = first.finished.clone().unwrap();
+    let lasts = record.outputs["short.mp4"].frame_count as f64 / 30.0;
+    assert!(
+        (finished.seconds - 2.0 * lasts).abs() < 0.2,
+        "{} s of {lasts} s twice",
+        finished.seconds
+    );
+    let kept = dir.join("out/short.finished.mp4");
+    let held = |path: &Path| release::file_hash(path).unwrap();
+    assert_eq!(held(&kept), finished.sha256);
+    assert_eq!(held(&twice), finished.sha256);
+
+    // It is what each platform's folder holds, with the build's own gone,
+    // and it stays so when the cut is built and exported again.
+    let folders = ["youtube-shorts", "instagram-reels", "whatsapp-status"];
+    let holds = |video: &str| {
+        for platform in folders {
+            let folder = dir.join("out").join(platform).join("short");
+            let videos: Vec<String> = names(&folder)
+                .into_iter()
+                .filter(|name| name.ends_with(".mp4"))
+                .collect();
+            assert_eq!(videos, [video], "{platform}");
+            let metadata = fs::read_to_string(folder.join("metadata.md")).unwrap();
+            assert!(metadata.contains(&format!("- `{video}`: the video")));
+        }
+    };
+    holds("short.mp4");
+    let exports = build::exports(&p, dir, short, &setup()).unwrap();
+    assert_eq!(exports.refused, Vec::<String>::new());
+    holds("short.finished.mp4");
+    build::final_build(&p, dir, &lock, short, &setup(), &mut quiet()).unwrap();
+    build::exports(&p, dir, short, &setup()).unwrap();
+    holds("short.finished.mp4");
+
+    // Approved again with it or with nothing said, it is the same release.
+    for file in [Some(twice.as_path()), None] {
+        assert_eq!(approve(file).unwrap(), Approval::Already(first.clone()));
+    }
+
+    // A copy that was changed isn't exported anywhere, and approving the
+    // video again puts it back.
+    fs::write(&kept, b"something else").unwrap();
+    let exports = build::exports(&p, dir, short, &setup()).unwrap();
+    assert_eq!(exports.refused.len(), folders.len());
+    assert_eq!(
+        exports.refused[0],
+        "cut short isn't exported for youtube-shorts: out/short.finished.mp4 isn't the finished video \
+         approved as short-r1; `vidni approve --cut short --finished <the video>` puts it back"
+    );
+    assert!(!dir.join("out/youtube-shorts/short").exists());
+    assert_eq!(
+        approve(Some(&twice)).unwrap(),
+        Approval::Already(first.clone())
+    );
+    build::exports(&p, dir, short, &setup()).unwrap();
+    holds("short.finished.mp4");
+
+    // It was made from this build. A build that has changed is its own
+    // video again, until a finished one of it is approved.
+    let slower = project(dir, &PROJECT.replace("tail = 0.2", "tail = 0.4"));
+    let short = cut(&slower, "short");
+    build::final_build(&slower, dir, &lock, short, &setup(), &mut quiet()).unwrap();
+    build::exports(&slower, dir, short, &setup()).unwrap();
+    holds("short.mp4");
 }

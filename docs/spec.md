@@ -1204,6 +1204,15 @@ What isn't in a cut's record:
 
 A release has a tag, the cut's ID and a number, such as `long-r1`; the day it was approved; and the build's record. `release.json` names its own layout as `"schema": 1`. Releases are never changed. Approving a cut again after a change adds the next one, `long-r2`, and approving the same build twice changes nothing. vidni makes no git tag: commit `release.json`, and tag the commit if you want one.
 
+**A finished video.** Some cuts are finished by another tool, which adds an opening, music or a picture behind the words to the final build. `vidni approve --cut long --finished FILE` approves the build with that video, and the video is then what is uploaded:
+- vidni measures the file. It is refused when it isn't the cut's size, when it lasts less than the final build it should hold, or when one of the cut's platforms wouldn't take it.
+- The release names it, with its SHA-256 and its length. A copy is kept as `out/<cut>.finished.mp4`, and each folder the cut is uploaded from is made again with it in place of the build's own video.
+- Those folders have no caption files, and their `metadata.md` gives no chapters, no time of a correction and no end screen. All of these are timed without what was added.
+- `vidni final` goes on exporting it while the final build is the one it was approved with. When the cut is built anew, the folders hold the new build's own video until a finished one is approved with it.
+- Another finished video of the same build makes the next release. The same one again changes nothing, and nor does approving that build without `--finished`: the release keeps the video it has.
+
+vidni can't tell what the file shows, so watch it before approving it.
+
 `vidni status` shows each cut's state, and how it stands against its newest release:
 
 ```text
@@ -1249,7 +1258,7 @@ The assets are what nothing can make again: every take under `takes/` (kept take
 | `vidni gc [--dry-run]` | Deletes what can be made again |
 
 - **A backup goes to two places,** one of them off the machine: another disk, or a folder mounted from another machine. `vidni backup` refuses fewer, and warns when every place is on the disk the project is on. A place must be there already: a folder that isn't is a disk that isn't plugged in, and vidni doesn't make it. `$VIDNI_BACKUP` names the places, separated by `:`, when no `--to` or `--from` does.
-- **In each place** the backup is a folder named as the project's folder is. It holds the assets at their paths, a copy of `assets.lock`, and under `releases/<tag>/` the files each cut's newest release delivered, when `out/` still holds them. Those are archived because a cut's file isn't promised to come out the same on another machine ([`determinism.md`](determinism.md), T3).
+- **In each place** the backup is a folder named as the project's folder is. It holds the assets at their paths, a copy of `assets.lock`, and under `releases/<tag>/` the files each cut's newest release delivered, its finished video among them, when `out/` still holds them. Those are archived because a cut's file isn't promised to come out the same on another machine ([`determinism.md`](determinism.md), T3).
 - **A backup only gains files.** Each copy is checked against its hash before it stands for the file. Nothing in a backup is deleted, so a take that was replaced is still there.
 - **`vidni restore`** copies back each listed file that is missing, from the first place that holds it as listed, and the newest releases' delivered files into `out/`. A file that is there and holds something else is left as it is, and reported: it may be a take recorded since the backup. A project that has lost `assets.lock` takes a backup's.
 - **`vidni verify`** exits with 1 when a listed file is missing or changed, here or in a backup. Assets that aren't listed yet are named, and aren't a fault.

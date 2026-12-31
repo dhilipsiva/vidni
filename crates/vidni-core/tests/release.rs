@@ -385,7 +385,7 @@ fn a_cut_stands_against_its_newest_release() {
         Standing::Unreleased
     );
 
-    release::approve(&mut releases, &built(sources(dir, &p)), "2026-11-14");
+    release::approve(&mut releases, &built(sources(dir, &p)), None, "2026-11-14");
     let current = Standing::Current("long-r1".into());
     assert_eq!(release::standing(&p, dir, &releases, long), current);
     assert_eq!(
@@ -400,7 +400,7 @@ fn a_cut_stands_against_its_newest_release() {
         Standing::Outdated("long-r1".into(), vec!["its takes"])
     );
     // Approving the rebuilt cut makes the next release, which is current.
-    release::approve(&mut releases, &built(sources(dir, &p)), "2026-11-15");
+    release::approve(&mut releases, &built(sources(dir, &p)), None, "2026-11-15");
     assert_eq!(
         release::standing(&p, dir, &releases, long),
         Standing::Current("long-r2".into())
@@ -432,6 +432,57 @@ fn a_cut_stands_against_its_newest_release() {
         release::standing(&p, dir, &releases, long),
         Standing::Outdated("long-r2".into(), vec!["its takes or captures"])
     );
+}
+
+#[test]
+fn a_release_stands_while_its_room_and_its_music_do() {
+    let dir = drafted();
+    let dir = dir.path();
+    let calm = dir.join("calm.wav");
+    fs::write(&calm, "calm").unwrap();
+    let sha256 = capture::file_sha256(dir, "calm.wav").unwrap();
+    let p = project(
+        dir,
+        &format!(
+            "{PROJECT}\n[music]\ntrack = \"calm\"\n\n[[music.library]]\nid = \"calm\"\n\
+             file = \"calm.wav\"\nsha256 = \"{sha256}\"\nlicence = \"CC-BY-4.0\"\n\
+             attribution = \"Calm, by A. Composer\"\nplatforms = [\"youtube\", \
+             \"youtube-shorts\", \"instagram-reels\", \"whatsapp-status\"]\n\
+             content_id = false\n"
+        ),
+    );
+    for line in ["main-1", "main-2", "main-3"] {
+        record(dir, &p, line, line);
+    }
+    let room = dir.join(takes::ROOM);
+    fs::create_dir_all(room.parent().unwrap()).unwrap();
+    let long = cut(&p, "long");
+    let clips = release::takes_of(&p, dir, long).unwrap();
+    // A build leaves out a room it can't use, so a release was made with
+    // the project's room or without it.
+    for used in [true, false] {
+        fs::write(&room, "the room").unwrap();
+        let sounds = release::sounds(&p, dir, &clips, used);
+        let sources = release::sources(&p, dir, long, &sounds).unwrap();
+        let mut releases = Releases::default();
+        release::approve(&mut releases, &built(sources), None, "2026-12-29");
+        let standing = || release::standing(&p, dir, &releases, long);
+        let current = Standing::Current("long-r1".into());
+        let outdated = Standing::Outdated("long-r1".into(), vec!["its takes"]);
+        assert_eq!(standing(), current, "{used}");
+        // Another room, and none, matter where the build had one.
+        let without = if used { &outdated } else { &current };
+        fs::write(&room, "another room").unwrap();
+        assert_eq!(&standing(), without, "{used}");
+        fs::remove_file(&room).unwrap();
+        assert_eq!(&standing(), without, "{used}");
+        fs::write(&room, "the room").unwrap();
+        assert_eq!(standing(), current, "{used}");
+        // The track is always one of its sounds.
+        fs::write(&calm, "another track").unwrap();
+        assert_eq!(standing(), outdated, "{used}");
+        fs::write(&calm, "calm").unwrap();
+    }
 }
 
 #[test]

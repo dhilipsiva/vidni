@@ -6,6 +6,7 @@ What changed in each release of vidni, for the people who use it. The format is 
 
 ### Fixed
 
+- **A cut with room tone or music counted as changed as soon as it was approved,** so `vidni upload` refused it. What is compared now is every sound the build was made from.
 - **`vidni new some/path` named a flag that isn't there.** Its hint said `--parent`; it says `--in` now, which is the flag.
 - **`just app-shot` took the compositor's bar and clock with the app's window.** It takes the window alone.
 - **A cut that went from one picture to another of another size could stop the build** with a panic, as the first faded out under the second's framing. Each now fades under its own.
@@ -23,6 +24,7 @@ What changed in each release of vidni, for the people who use it. The format is 
 
 ### Added
 
+- **`vidni approve --cut ID --finished FILE`** approves a cut with the video that another tool finished from it, with an opening or music for example. That file is measured, kept in `out/`, backed up, and uploaded in place of the cut's own. `release.json` is as before for a release without one.
 - **`swap` on a cut** shows another scene under the same line: a short can have a narrower terminal, or an overlay with fewer parts, where the long cut has its own.
 - **Sheets of every line** among a build's review frames: `lines-01.png` and on, a small frame from the end of each line with its ID.
 - **`vidni plan` prints each cut's whole length,** pauses and all, once the draft voice has spoken its lines.

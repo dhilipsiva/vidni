@@ -249,6 +249,33 @@ fn ratified(dir: &Path) -> Result<ratify::Lock, ExitCode> {
     ratify::read_lock(dir).map_err(cant)
 }
 
+/// Makes what goes with `cut` where it is uploaded, and says what an
+/// upload would be the worse for; how many of its platforms wouldn't take
+/// it.
+fn export(loaded: &Loaded, cut: &Cut, setup: &Setup) -> Result<usize, ExitCode> {
+    let exports = build::exports(&loaded.project, &loaded.dir, cut, setup).map_err(stopped)?;
+    for warning in &exports.warnings {
+        tell!("vidni: warning: {warning}");
+    }
+    for refusal in &exports.refused {
+        tell!("vidni: {refusal}");
+    }
+    Ok(exports.refused.len())
+}
+
+/// Names each folder that `cut` is uploaded from.
+fn upload_folders(dir: &Path, cut: &Cut) {
+    for platform in cut.platforms() {
+        let folder = dir.join(release::OUT).join(&platform).join(&cut.id);
+        if folder.is_dir() {
+            say!(
+                "  {}: the upload for {platform}, with its metadata.md",
+                folder.display()
+            );
+        }
+    }
+}
+
 pub fn finish(path: &Path, cuts: &[String], again: bool) -> ExitCode {
     let loaded = match load(path) {
         Ok(loaded) => loaded,
@@ -278,29 +305,14 @@ pub fn finish(path: &Path, cuts: &[String], again: bool) -> ExitCode {
                 .map_err(stopped)?;
             built(&record, dir);
             // What goes with the cut where it is uploaded, made afresh.
-            let exports = build::exports(project, dir, cut, &setup).map_err(stopped)?;
-            for warning in &exports.warnings {
-                tell!("vidni: warning: {warning}");
-            }
-            for refusal in &exports.refused {
-                tell!("vidni: {refusal}");
-            }
-            unexported += exports.refused.len();
+            unexported += export(&loaded, cut, &setup)?;
             say!(
                 "{}: delivered to {}; `vidni approve --cut {}` releases it",
                 cut.id,
                 dir.join(release::OUT).display(),
                 cut.id
             );
-            for platform in cut.platforms() {
-                let folder = dir.join(release::OUT).join(&platform).join(&cut.id);
-                if folder.is_dir() {
-                    say!(
-                        "  {}: the upload for {platform}, with its metadata.md",
-                        folder.display()
-                    );
-                }
-            }
+            upload_folders(dir, cut);
         }
         // A cut that a platform wouldn't take is delivered, and not exported there.
         match unexported {
@@ -337,9 +349,19 @@ fn released(release: &release::Release) {
         say!("  t2 packets      {}  {name}", output.packets);
         say!("  t2 file         {}  {name}", output.mp4);
     }
+    if let Some(finished) = &release.finished {
+        say!(
+            "  finished        {}  {}, {:.1} s: this is what is uploaded",
+            finished.sha256,
+            finished.file,
+            finished.seconds
+        );
+    }
 }
 
-pub fn approve(path: &Path, cuts: &[String]) -> ExitCode {
+/// Approves the final builds of `cuts`. `finished`, for one cut, is the
+/// video to upload in place of its own.
+pub fn approve(path: &Path, cuts: &[String], finished: Option<&Path>) -> ExitCode {
     let loaded = match load(path) {
         Ok(loaded) => loaded,
         Err(code) => return code,
@@ -366,7 +388,7 @@ pub fn approve(path: &Path, cuts: &[String]) -> ExitCode {
         let setup = setup(&loaded, false)?;
         let day = release::today();
         for cut in allowed {
-            match build::approve(project, dir, &lock, cut, &setup, &day) {
+            match build::approve(project, dir, &lock, cut, &setup, finished, &day) {
                 Ok(Approval::Approved(release)) => {
                     say!(
                         "{}: approved as {}, on {}",
@@ -385,7 +407,17 @@ pub fn approve(path: &Path, cuts: &[String]) -> ExitCode {
                     );
                     released(&release);
                 }
-                Err(stop) => refused = Some(stopped(stop)),
+                Err(stop) => {
+                    refused = Some(stopped(stop));
+                    continue;
+                }
+            }
+            // The upload folders hold the build's own video until now.
+            if finished.is_some() {
+                if export(&loaded, cut, &setup)? > 0 {
+                    refused = Some(ExitCode::FAILURE);
+                }
+                upload_folders(dir, cut);
             }
         }
         refused.map_or(Ok(()), Err)

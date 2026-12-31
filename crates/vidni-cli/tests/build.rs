@@ -4,9 +4,10 @@
 //! (`just test-build`).
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
+use vidni_core::takes;
 
 #[path = "shared/flow.rs"]
 mod flow;
@@ -211,8 +212,9 @@ fn a_new_project_drafts_as_it_is() {
 }
 
 /// A made-up YouTube on this machine: it answers each request with the
-/// next reply, and hands over each request's first line.
-fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<String>) {
+/// next reply, and hands over each request's first line, with the SHA-256
+/// of what came with it.
+fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<(String, String)>) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -251,10 +253,13 @@ fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<String>
                 }
             }
             let first = String::from_utf8_lossy(&request);
-            let _ = seen.send(format!(
-                "{} ({} bytes)",
-                first.lines().next().unwrap_or_default(),
-                length
+            let _ = seen.send((
+                format!(
+                    "{} ({} bytes)",
+                    first.lines().next().unwrap_or_default(),
+                    length
+                ),
+                vidni_core::capture::sha256_hex(&request[head_end.unwrap_or_default()..]),
             ));
             let (headers, body) = match n {
                 0 => (String::new(), r#"{"access_token":"t"}"#),
@@ -282,69 +287,198 @@ fn made_up_youtube(replies: usize) -> (String, std::sync::mpsc::Receiver<String>
     (base, requests)
 }
 
-#[test]
-#[ignore = "needs Piper and its voice, Chromium, ffmpeg and curl; run `just test-build`"]
-fn an_approved_release_is_uploaded_once_its_name_is_typed() {
-    use std::io::Write;
-    use std::os::unix::fs::PermissionsExt;
-    flow::through(binary);
-    let work = tempfile::tempdir().unwrap();
-    let dir = &work.path().join("video");
-    fs::create_dir(dir).unwrap();
+/// The flow's project in a folder of `work`, from draft to the final build
+/// of its long cut, with a quiet second as the room it was recorded in.
+fn finally_built(work: &Path) -> PathBuf {
+    let dir = work.join("video");
+    fs::create_dir(&dir).unwrap();
     fs::write(dir.join("vidni.toml"), PROJECT).unwrap();
     fs::write(dir.join("card.html"), CARD).unwrap();
-    for step in [&["draft"][..], &["ratify"], &[]] {
-        match step.is_empty() {
-            true => flow::record(dir),
-            false => {
-                flow::ok(dir, step);
-            }
-        }
+    flow::ok(&dir, &["draft"]);
+    flow::ok(&dir, &["ratify"]);
+    flow::record(&dir);
+    let project = vidni_core::validate::check(PROJECT, Some(&dir)).unwrap();
+    let take = &takes::status(&project, &dir)[0].path;
+    let spec = hound::WavReader::open(take).unwrap().spec();
+    let room = dir.join(takes::ROOM);
+    fs::create_dir_all(room.parent().unwrap()).unwrap();
+    let mut room = hound::WavWriter::create(room, spec).unwrap();
+    for n in 0..spec.sample_rate {
+        room.write_sample((n * 7919 % 41) as i16 - 20).unwrap();
     }
-    flow::ok(dir, &["final", "--cut", "long"]);
-    flow::ok(dir, &["approve", "--cut", "long"]);
-    let video = dir.join("out/youtube/long/long.mp4");
-    let size = fs::metadata(&video).unwrap().len();
+    room.finalize().unwrap();
+    flow::ok(&dir, &["final", "--cut", "long"]);
+    dir
+}
 
-    // The person's credentials: outside the project, and theirs alone.
-    let secret = work.path().join("youtube.json");
+/// The person's credentials, made up: outside the project, and theirs alone.
+fn credentials(work: &Path) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let secret = work.join("youtube.json");
     fs::write(
         &secret,
         r#"{"client_id":"c","client_secret":"s","refresh_token":"r","test_only":true,"account":{"channel":{"id":"ch","title":"Channel"}}}"#,
     )
     .unwrap();
     fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
-    // `vidni upload`, with what the person types.
-    let upload = |args: &[&str], typed: &str, api: &str, more: &[(&str, &str)]| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_vidni"));
-        command
-            .arg("upload")
-            .arg(dir)
-            .args(["--made-for-kids", "false"])
-            .args(args)
-            .env("VIDNI_YOUTUBE", &secret)
-            .env("VIDNI_YOUTUBE_API", api)
-            .stdin(std::process::Stdio::piped())
-            .stdout(std::process::Stdio::piped())
-            .stderr(std::process::Stdio::piped());
-        for (name, value) in more {
-            command.env(name, value);
-        }
-        let mut child = command.spawn().unwrap();
-        child
-            .stdin
-            .take()
-            .unwrap()
-            .write_all(typed.as_bytes())
-            .unwrap();
-        let out = child.wait_with_output().unwrap();
+    secret
+}
+
+/// Runs `vidni upload` on the project in `dir`, with what the person
+/// types and what is `more` in its environment.
+fn upload_from(
+    (dir, secret): (&Path, &Path),
+    args: &[&str],
+    typed: &str,
+    api: &str,
+    more: &[(&str, &str)],
+) -> (Option<i32>, String, String) {
+    use std::io::Write;
+    let mut command = Command::new(env!("CARGO_BIN_EXE_vidni"));
+    command
+        .arg("upload")
+        .arg(dir)
+        .args(["--made-for-kids", "false"])
+        .args(args)
+        .env("VIDNI_YOUTUBE", secret)
+        .env("VIDNI_YOUTUBE_API", api)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+    for (name, value) in more {
+        command.env(name, value);
+    }
+    let mut child = command.spawn().unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(typed.as_bytes())
+        .unwrap();
+    let out = child.wait_with_output().unwrap();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
+}
+
+/// Nobody listens here: what is sent to it would fail.
+const NOBODY: &str = "http://127.0.0.1:9";
+
+#[test]
+#[ignore = "needs Piper and its voice, Chromium and ffmpeg; run `just test-build`"]
+fn a_finished_video_is_what_gets_uploaded() {
+    flow::through(binary);
+    let work = tempfile::tempdir().unwrap();
+    let dir = &finally_built(work.path());
+    let secret = credentials(work.path());
+    let upload =
+        |args: &[&str], typed: &str, api: &str| upload_from((dir, &secret), args, typed, api, &[]);
+    // Another tool's work on the final build: here, the build twice over.
+    let finished = work.path().join("with a song.mp4");
+    let made = Command::new("ffmpeg")
+        .args(["-v", "error", "-stream_loop", "1", "-i"])
+        .arg(dir.join("out/long.mp4"))
+        .args(["-c", "copy"])
+        .arg(&finished)
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let sha256 = vidni_core::release::file_hash(&finished).unwrap();
+    let approve = [
+        "approve",
+        "--cut",
+        "long",
+        "--finished",
+        finished.to_str().unwrap(),
+    ];
+    let approved = flow::ok(dir, &approve);
+    for said in [
+        "long: approved as long-r1, on ",
+        &format!("  finished        {sha256}  long.finished.mp4, "),
+        "/out/youtube/long: the upload for youtube, with its metadata.md\n",
+    ] {
+        assert!(approved.contains(said), "{said}: {approved}");
+    }
+    let mut exported: Vec<String> = fs::read_dir(dir.join("out/youtube/long"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    exported.sort();
+    assert_eq!(
+        exported,
+        ["long.finished.mp4", "metadata.md", "thumbnail-1.png"]
+    );
+
+    // Its form asks for no caption track, and one that does is refused
+    // before anything is sent.
+    let (code, form, err) = upload(&["--cut", "long", "--preview"], "", NOBODY);
+    assert_eq!(code, Some(0), "{err}");
+    let mut form: serde_json::Value = serde_json::from_str(&form).unwrap();
+    assert_eq!(form["captions"], false);
+    form["captions"] = true.into();
+    let file = work.path().join("form.json");
+    fs::write(&file, form.to_string()).unwrap();
+    let with_captions = ["--cut", "long", "--form", file.to_str().unwrap()];
+    let (code, _, err) = upload(&with_captions, "long-r1\n", NOBODY);
+    assert_eq!(code, Some(1));
+    assert!(err.contains("has no caption file"), "{err}");
+
+    // A copy that isn't the approved video isn't uploaded. Approved again,
+    // the video is put back under the release it has.
+    fs::write(dir.join("out/youtube/long/long.finished.mp4"), b"another").unwrap();
+    let (code, _, err) = upload(&["--cut", "long"], "long-r1\n", NOBODY);
+    assert_eq!(code, Some(1));
+    assert!(
+        err.contains("isn't the file that was approved as long-r1"),
+        "{err}"
+    );
+    let again = flow::ok(dir, &approve);
+    assert!(
+        again.starts_with("long: already approved as long-r1, on "),
+        "{again}"
+    );
+
+    // What YouTube is sent is that video, byte for byte.
+    let (api, requests) = made_up_youtube(6);
+    let (code, out, err) = upload(&["--cut", "long"], "long-r1\n", &api);
+    assert_eq!(code, Some(0), "{out}{err}");
+    let sent: Vec<(String, String)> = requests.iter().take(6).collect();
+    let size = fs::metadata(&finished).unwrap().len();
+    assert_eq!(
+        sent[3],
         (
-            out.status.code(),
-            String::from_utf8_lossy(&out.stdout).into_owned(),
-            String::from_utf8_lossy(&out.stderr).into_owned(),
+            format!("PUT /upload/session/1 HTTP/1.1 ({size} bytes)"),
+            sha256
         )
+    );
+    assert!(
+        sent[5]
+            .0
+            .starts_with("POST /upload/youtube/v3/thumbnails/set?")
+    );
+    assert!(
+        !sent.iter().any(|(line, _)| line.contains("captions")),
+        "{sent:?}"
+    );
+}
+
+#[test]
+#[ignore = "needs Piper and its voice, Chromium, ffmpeg and curl; run `just test-build`"]
+fn an_approved_release_is_uploaded_once_its_name_is_typed() {
+    use std::os::unix::fs::PermissionsExt;
+    flow::through(binary);
+    let work = tempfile::tempdir().unwrap();
+    let dir = &finally_built(work.path());
+    flow::ok(dir, &["approve", "--cut", "long"]);
+    let video = dir.join("out/youtube/long/long.mp4");
+    let size = fs::metadata(&video).unwrap().len();
+    let secret = credentials(work.path());
+    let upload = |args: &[&str], typed: &str, api: &str, more: &[(&str, &str)]| {
+        upload_from((dir, &secret), args, typed, api, more)
     };
-    let nobody = "http://127.0.0.1:9";
+    let nobody = NOBODY;
 
     // Anything but the release's name stops it, and nothing is sent:
     // nobody listens where it would have gone.
@@ -371,7 +505,7 @@ fn an_approved_release_is_uploaded_once_its_name_is_typed() {
         )),
         "{out}"
     );
-    let sent: Vec<String> = requests.iter().take(8).collect();
+    let sent: Vec<String> = requests.iter().take(8).map(|(line, _)| line).collect();
     assert!(sent[0].starts_with("POST /token "), "{sent:?}");
     assert!(
         sent[2].starts_with(

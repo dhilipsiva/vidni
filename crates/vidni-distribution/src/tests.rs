@@ -375,6 +375,22 @@ fn validation_rejects_a_wrong_release_unset_audience_and_link_placeholders() {
 }
 
 #[test]
+fn a_finished_video_has_no_caption_track_to_ask_for() {
+    let dir = tempfile::tempdir().unwrap();
+    let (_, mut p) = package(dir.path());
+    let mut f = p.form.clone();
+    f.captions = true;
+    // A build's own video comes with its captions, and a finished one
+    // with none: the file would be read out of step with it.
+    p.verify(&f).unwrap();
+    (p.subtitle, p.subtitle_hash) = Default::default();
+    let refusal = p.verify(&f).unwrap_err();
+    assert!(refusal.contains("has no caption file"), "{refusal}");
+    f.captions = false;
+    p.verify(&f).unwrap();
+}
+
+#[test]
 fn rejected_session_keeps_the_form_editable() {
     let dir = tempfile::tempdir().unwrap();
     let (s, p) = package(dir.path());

@@ -381,7 +381,11 @@ impl Panel {
                     }
                 });
                 ui.horizontal_wrapped(|ui| {
-                    ui.checkbox(&mut f.captions, "Upload timed captions");
+                    // A finished video has no caption file to upload.
+                    ui.add_enabled(
+                        !p.subtitle.is_empty(),
+                        egui::Checkbox::new(&mut f.captions, "Upload timed captions"),
+                    );
                     ui.add(egui::TextEdit::singleline(&mut f.language).desired_width(80.0));
                     ui.label("Audience");
                     ui.radio_value(&mut f.audience, Some(false), "Not made for kids");

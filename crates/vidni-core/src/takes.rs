@@ -19,6 +19,8 @@ use std::path::{Path, PathBuf};
 
 /// Where a project's takes live, relative to the project folder.
 pub const DIR: &str = "takes";
+/// The room tone the mic check keeps, relative to the project folder.
+pub const ROOM: &str = "takes/_room/tone.wav";
 
 /// The state of a line's kept take.
 #[derive(Debug, Clone, PartialEq, Eq)]
